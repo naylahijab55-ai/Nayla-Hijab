@@ -49,25 +49,32 @@ export function generateNaylaEmailHtml(opts: EmailTemplateOptions): string {
 
           <!-- Header Section with Logo -->
           <tr>
-            <td style="padding: 36px 32px 24px 32px; text-align: center; background-color: #ffffff;">
+            <td style="padding: 40px 32px 28px 32px; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto;">
                 <tr>
                   <td align="center">
-                    <!-- Logo Box -->
-                    <div style="display: inline-block; width: 68px; height: 68px; border-radius: 18px; background: #000000; padding: 4px; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25); border: 1.5px solid #F59E0B;">
-                      <img src="cid:naylalogo" alt="Nayla Hijab Logo" width="60" height="60" style="display: block; border-radius: 14px; object-fit: contain;" />
+                    <!-- Logo Box dengan Shadow & Glow Effect -->
+                    <div style="display: inline-block; position: relative;">
+                      <!-- Glow effect outer -->
+                      <div style="position: absolute; inset: -8px; border-radius: 24px; background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, transparent 70%); filter: blur(12px);"></div>
+                      <!-- Logo container -->
+                      <div style="position: relative; width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #000000 0%, #1f2937 100%); padding: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(245, 158, 11, 0.4); border: 2px solid #F59E0B;">
+                        <img src="cid:naylalogo" alt="Nayla Hijab Logo" width="68" height="68" style="display: block; border-radius: 16px; object-fit: contain; background: #ffffff; padding: 2px;" />
+                      </div>
                     </div>
                   </td>
                 </tr>
               </table>
 
-              <!-- Brand Title -->
-              <h1 style="margin: 16px 0 4px 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #111827;">
-                Nayla <span style="color: #D97706;">Hijab</span>
+              <!-- Brand Title dengan Better Typography -->
+              <h1 style="margin: 20px 0 6px 0; font-size: 28px; font-weight: 900; letter-spacing: -0.8px; color: #111827; line-height: 1;">
+                Nayla <span style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Hijab</span>
               </h1>
-              <p style="margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #9CA3AF;">
+              <p style="margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: #94A3B8;">
                 ${subtitle}
               </p>
+              <!-- Decorative underline -->
+              <div style="width: 60px; height: 3px; background: linear-gradient(90deg, transparent 0%, #F59E0B 50%, transparent 100%); margin: 12px auto 0; border-radius: 2px;"></div>
             </td>
           </tr>
 
