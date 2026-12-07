@@ -150,11 +150,11 @@ export default function BottomNav({ initialIsLoggedIn }: BottomNavProps) {
       aria-label="Navigasi Bawah Mobile"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-border/80 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] pb-[max(env(safe-area-inset-bottom,0px),8px)] pt-2 transition-all"
     >
-      <div className="grid grid-cols-5 items-center px-1">
+      <div className="grid grid-cols-6 items-center px-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = item.isActive;
-          const linkClass = `flex flex-col items-center justify-center py-1 px-1 relative transition-all group ${
+          const linkClass = `flex flex-col items-center justify-center py-1 px-0.5 relative transition-all group ${
             active ? "text-primary scale-105" : "text-foreground/60 hover:text-foreground"
           }`;
 
@@ -162,21 +162,21 @@ export default function BottomNav({ initialIsLoggedIn }: BottomNavProps) {
             <>
               {/* Highlight background pill for active state */}
               <div
-                className={`relative flex items-center justify-center p-1.5 rounded-full transition-all duration-200 ${
+                className={`relative flex items-center justify-center p-1 rounded-full transition-all duration-200 ${
                   active
                     ? "bg-primary/10 text-primary shadow-sm"
                     : "group-hover:bg-foreground/5"
                 }`}
               >
                 <Icon
-                  className={`h-5 w-5 transition-transform duration-200 ${
+                  className={`h-[18px] w-[18px] transition-transform duration-200 ${
                     active ? "stroke-[2.5] scale-110" : "stroke-[1.8]"
                   } ${item.id === "favorit" && active ? "fill-primary" : ""}`}
                 />
 
                 {/* Badge Counter */}
                 {item.badge !== null && item.badge !== undefined && (
-                  <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-sm animate-in zoom-in-50">
+                  <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-primary text-white text-[9px] font-black flex items-center justify-center border-2 border-white shadow-sm animate-in zoom-in-50">
                     {item.badge}
                   </span>
                 )}
@@ -184,7 +184,7 @@ export default function BottomNav({ initialIsLoggedIn }: BottomNavProps) {
 
               {/* Label */}
               <span
-                className={`text-[11px] font-bold tracking-tight mt-0.5 leading-none transition-colors ${
+                className={`text-[10px] font-bold tracking-tight mt-0.5 leading-none transition-colors ${
                   active ? "text-primary font-black" : "text-foreground/70"
                 }`}
               >
@@ -193,7 +193,7 @@ export default function BottomNav({ initialIsLoggedIn }: BottomNavProps) {
 
               {/* Dot indicator */}
               {active && (
-                <span className="w-1 h-1 rounded-full bg-primary mt-1 shadow-sm" />
+                <span className="w-1 h-1 rounded-full bg-primary mt-0.5 shadow-sm" />
               )}
             </>
           );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart, ShoppingBag, Home, MapPin } from "lucide-react";
+import { Heart, ShoppingBag, Home, MapPin, Package } from "lucide-react";
 import { getWishlist, WISHLIST_UPDATED_EVENT } from "@/lib/wishlist";
 import { getCartCount, CART_UPDATED_EVENT } from "@/lib/cart";
 import { createClient } from "@/lib/supabase/client";
@@ -78,6 +78,14 @@ export default function NavbarNavLinks({ isLoggedIn: initialIsLoggedIn }: Navbar
       icon: ShoppingBag,
       isActive: pathname === "/cart",
       badge: cartCount > 0 ? (cartCount > 99 ? "99+" : cartCount) : null,
+      requiresAuth: true,
+    },
+    {
+      href: "/account/orders",
+      label: "Pesanan",
+      icon: Package,
+      isActive: pathname.startsWith("/account/orders"),
+      badge: null,
       requiresAuth: true,
     },
     {
