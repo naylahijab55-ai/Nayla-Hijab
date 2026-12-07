@@ -156,8 +156,8 @@ export function containsSqlInjection(input: string): boolean {
   const sqlPatterns = [
     /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|EXEC|SCRIPT)\b)/gi,
     /(\bOR\b\s+\d+\s*=\s*\d+|\bAND\b\s+\d+\s*=\s*\d+)/gi,
-    /(--|\|\/\*|\*\/)/g,
-    /('|"|;|\/\*|\*\/|--|xp_|sp_)/gi,
+    /(--|\/\*|\*\/)/g,
+    /(;|\/\*|\*\/|--|xp_|sp_)/gi,
   ];
   
   return sqlPatterns.some(pattern => pattern.test(input));

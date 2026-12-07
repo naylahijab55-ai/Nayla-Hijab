@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         "/",
         "/google78e89bd93974faf4.html",
         "/google20edaadf71d53857.html",
+        "/googlecf4b6f4b6bcf4837.html",
       ],
       // Halaman privat / area admin tidak boleh diindeks.
       disallow: ["/admin", "/admin/", "/api/", "/auth/", "/protected"],
