@@ -41,7 +41,7 @@ export function normalizeOutfitItems(raw: unknown): OutfitItem[] {
           ? Number(yRaw)
           : undefined,
       colors: colorsRaw.map((c) => String(c)),
-      sizes:  sizesRaw.map((s) => String(s)),
+      sizes:  sizesRaw.map((s: string) => String(s)),
     };
   });
 }

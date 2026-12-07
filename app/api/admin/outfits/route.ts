@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
+import { sanitizeText, sanitizeHtml, containsSqlInjection, containsXss, isSafeRedirectUrl } from "@/lib/security";
 
 function adminOnly() {
   return NextResponse.json(
@@ -58,7 +59,23 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { title, description, image_url, tags, items } = body;
 
-    if (!title || !image_url) {
+    // 🔒 Sanitize inputs
+    const cleanTitle = sanitizeText(title || "");
+    const cleanDescription = sanitizeHtml(description || "");
+    const cleanImageUrl = typeof image_url === "string" ? image_url.trim() : "";
+    
+    // 🔒 Security checks
+    if (containsSqlInjection(cleanTitle) || containsXss(cleanTitle) || 
+        containsSqlInjection(cleanDescription)) {
+      console.warn("⚠️ Security: Potential attack in outfit creation", { title: cleanTitle });
+      return NextResponse.json({ success: false, message: "Input mengandung karakter yang tidak diizinkan." }, { status: 400 });
+    }
+    
+    if (!isSafeRedirectUrl(cleanImageUrl) && !cleanImageUrl.startsWith("http")) {
+      return NextResponse.json({ success: false, message: "URL gambar tidak valid." }, { status: 400 });
+    }
+
+    if (!cleanTitle || !cleanImageUrl) {
       return NextResponse.json(
         { success: false, message: "Judul dan foto produk wajib diisi." },
         { status: 400 }
@@ -74,10 +91,10 @@ export async function POST(req: NextRequest) {
     const { data: outfitData, error: outfitError } = await db
       .from("outfits")
       .insert({
-        title,
-        description: description || "",
-        image_url,
-        tags: tagList,
+        title: cleanTitle,
+        description: cleanDescription,
+        image_url: cleanImageUrl,
+        tags: tagList.map(t => sanitizeText(t)),
       })
       .select()
       .single();
@@ -88,8 +105,8 @@ export async function POST(req: NextRequest) {
     if (Array.isArray(items) && items.length > 0 && outfitData) {
       const itemsToInsert = items.map((it: any) => ({
         outfit_id: outfitData.id,
-        name: it.name,
-        brand: it.brand || null,
+        name: sanitizeText(it.name || ""),
+        brand: it.brand ? sanitizeText(it.brand) : null,
         price: (() => {
           if (it.price === undefined || it.price === null) return null;
           if (typeof it.price === "number") return isNaN(it.price) ? null : Math.round(it.price);
@@ -137,8 +154,24 @@ export async function PUT(req: NextRequest) {
 
     const body = await req.json();
     const { id, title, description, image_url, tags, items } = body;
+    
+    // 🔒 Sanitize inputs
+    const cleanTitle = sanitizeText(title || "");
+    const cleanDescription = sanitizeHtml(description || "");
+    const cleanImageUrl = typeof image_url === "string" ? image_url.trim() : "";
+    
+    // 🔒 Security checks
+    if (containsSqlInjection(cleanTitle) || containsXss(cleanTitle) || 
+        containsSqlInjection(cleanDescription)) {
+      console.warn("⚠️ Security: Potential attack in outfit update", { id, title: cleanTitle });
+      return NextResponse.json({ success: false, message: "Input mengandung karakter yang tidak diizinkan." }, { status: 400 });
+    }
+    
+    if (!isSafeRedirectUrl(cleanImageUrl) && !cleanImageUrl.startsWith("http")) {
+      return NextResponse.json({ success: false, message: "URL gambar tidak valid." }, { status: 400 });
+    }
 
-    if (!id || !title || !image_url) {
+    if (!id || !cleanTitle || !cleanImageUrl) {
       return NextResponse.json(
         { success: false, message: "ID, judul, dan foto produk wajib diisi." },
         { status: 400 }
@@ -154,10 +187,10 @@ export async function PUT(req: NextRequest) {
     const { data: outfitData, error: outfitError } = await db
       .from("outfits")
       .update({
-        title,
-        description: description || "",
-        image_url,
-        tags: tagList,
+        title: cleanTitle,
+        description: cleanDescription,
+        image_url: cleanImageUrl,
+        tags: tagList.map(t => sanitizeText(t)),
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
@@ -172,8 +205,8 @@ export async function PUT(req: NextRequest) {
     if (Array.isArray(items) && items.length > 0) {
       const itemsToInsert = items.map((it: any) => ({
         outfit_id: id,
-        name: it.name,
-        brand: it.brand || null,
+        name: sanitizeText(it.name || ""),
+        brand: it.brand ? sanitizeText(it.brand) : null,
         price: (() => {
           if (it.price === undefined || it.price === null) return null;
           if (typeof it.price === "number") return isNaN(it.price) ? null : Math.round(it.price);

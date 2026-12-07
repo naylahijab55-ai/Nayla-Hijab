@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import {
+  sanitizeText,
+  isValidEmail,
+  isValidPhone,
+  containsSqlInjection,
+  containsXss,
+  isSafeRedirectUrl,
+} from "@/lib/security";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -15,9 +23,24 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { email, username, password, captchaAnswer, captchaToken, full_name, phone, address, avatar_url } = body;
-    const cleanAvatarUrl = typeof avatar_url === "string" && avatar_url.trim().startsWith("https://") ? avatar_url.trim() : "";
-    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
-    const cleanUsername = typeof username === "string" ? username.trim() : "";
+    
+    // 🔒 Sanitize inputs untuk mencegah XSS dan SQL injection
+    let cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    let cleanUsername = typeof username === "string" ? sanitizeText(username.trim()) : "";
+    const cleanFullName = typeof full_name === "string" ? sanitizeText(full_name.trim()) : "";
+    const cleanPhone = typeof phone === "string" ? sanitizeText(phone.trim()) : "";
+    const cleanAddress = typeof address === "string" ? sanitizeText(address.trim()) : "";
+    const cleanAvatarUrl = typeof avatar_url === "string" && avatar_url.trim().startsWith("https://") && isSafeRedirectUrl(avatar_url.trim()) ? avatar_url.trim() : "";
+
+    // 🔒 Check untuk SQL injection dan XSS attacks
+    if (containsSqlInjection(cleanEmail) || containsSqlInjection(cleanUsername) || 
+        containsXss(cleanEmail) || containsXss(cleanUsername)) {
+      console.warn("⚠️ Security: Potential attack detected in register", { email: cleanEmail, username: cleanUsername });
+      return NextResponse.json(
+        { success: false, message: "Input mengandung karakter yang tidak diizinkan." },
+        { status: 400 },
+      );
+    }
 
     if (!cleanUsername || cleanUsername.length < 3 || cleanUsername.length > 30) {
       return NextResponse.json(
@@ -32,10 +55,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
+    // 🔒 Validate email dengan security function
+    if (!cleanEmail || !isValidEmail(cleanEmail)) {
       return NextResponse.json(
         { success: false, message: "Alamat email tidak valid." },
+        { status: 400 },
+      );
+    }
+    
+    // 🔒 Validate phone jika ada
+    if (cleanPhone && !isValidPhone(cleanPhone)) {
+      return NextResponse.json(
+        { success: false, message: "Format nomor telepon tidak valid. Gunakan format Indonesia (08xx atau +62xx)." },
         { status: 400 },
       );
     }
@@ -130,9 +161,9 @@ export async function POST(req: NextRequest) {
         username: cleanUsername,
         display_name: cleanUsername,
         avatar_url: cleanAvatarUrl,
-        full_name: String(full_name || "").slice(0, 150),
-        phone: String(phone || "").slice(0, 20),
-        address: String(address || "").slice(0, 500),
+        full_name: cleanFullName.slice(0, 150),
+        phone: cleanPhone.slice(0, 20),
+        address: cleanAddress.slice(0, 500),
       },
     });
 
@@ -170,9 +201,9 @@ export async function POST(req: NextRequest) {
         username: cleanUsername,
         email: cleanEmail,
         avatar_url: cleanAvatarUrl,
-        full_name: String(full_name || "").slice(0, 150),
-        phone: String(phone || "").slice(0, 20),
-        address: String(address || "").slice(0, 500),
+        full_name: cleanFullName.slice(0, 150),
+        phone: cleanPhone.slice(0, 20),
+        address: cleanAddress.slice(0, 500),
       },
       { onConflict: "id" },
     );

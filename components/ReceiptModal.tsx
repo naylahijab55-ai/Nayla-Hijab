@@ -14,6 +14,7 @@ export interface ReceiptItem {
   quantity?: number;
   size?: string;
   color?: string;
+  colors?: string[];
 }
 
 interface ReceiptModalProps {

@@ -145,12 +145,16 @@ export async function POST(req: NextRequest) {
     // Insert langsung ke admin_notifications agar bell berdering
     const db2 = getServiceClient();
     if (db2) {
-      await db2.from("admin_notifications").insert({
+      const { error: notifError } = await db2.from("admin_notifications").insert({
         type: "new_order",
         title: `🛍️ Pesanan Baru dari ${buyer_name}!`,
         message: `${itemNames}${extra} · Total: ${totalStr} · ${order.order_number}`,
         is_read: false,
-      }).catch(() => {});
+      });
+      
+      if (notifError) {
+        console.warn("admin_notifications insert error:", notifError.message);
+      }
     }
 
     await notifyAdminNewOrder({

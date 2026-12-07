@@ -186,12 +186,12 @@ export async function PATCH(
     }
 
     // Jika pesanan di-approve (confirmed) atau dikirim (shipping), otomatis set tujuan pengantaran kurir ke alamat pembeli
-    if ((status === "confirmed" || status === "shipping") && order.buyer_address) {
+    if ((status === "confirmed" || status === "shipping") && order.address) {
       try {
         const dest = [
           order.buyer_name || "",
           order.buyer_phone ? `(WA: ${order.buyer_phone})` : "",
-          order.buyer_address,
+          order.address,
         ]
           .filter(Boolean)
           .join(" — ");

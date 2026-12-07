@@ -42,12 +42,16 @@ export async function POST(req: NextRequest) {
         .filter(Boolean)
         .join(" · ");
 
-      await db.from("admin_notifications").insert({
+      const { error: notifError } = await db.from("admin_notifications").insert({
         type: "new_order",
         title,
         message: message || `${resolvedName} melakukan pemesanan baru.`,
         is_read: false,
-      }).catch((e: any) => console.warn("admin_notifications insert:", e?.message));
+      });
+      
+      if (notifError) {
+        console.warn("admin_notifications insert:", notifError?.message);
+      }
     }
 
     // 2. Simpan alamat pembeli ke courier_location agar admin langsung tahu tujuan

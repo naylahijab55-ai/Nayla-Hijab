@@ -8,6 +8,7 @@ export interface UserAddress {
   name: string;       // nama penerima
   phone: string;      // nomor WhatsApp
   address: string;    // alamat lengkap
+  email?: string;     // email pembeli (optional)
   savedAt?: string;
 }
 

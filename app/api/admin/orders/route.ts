@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
+import { sanitizeText, containsSqlInjection, containsXss } from "@/lib/security";
 
 export async function GET(req: NextRequest) {
   try {
@@ -19,7 +20,15 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status");
+    let status = searchParams.get("status") || "";
+    
+    // 🔒 Sanitize status parameter
+    status = sanitizeText(status);
+    if (containsSqlInjection(status) || containsXss(status)) {
+      console.warn("⚠️ Security: Potential attack in orders query", { status });
+      return NextResponse.json({ success: false, message: "Invalid parameters" }, { status: 400 });
+    }
+    
     const page = Math.max(1, Number(searchParams.get("page") || "1"));
     const limit = 20;
     const offset = (page - 1) * limit;

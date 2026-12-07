@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft, Package, Printer, ChevronRight, ShoppingBag,
-  Loader2, RefreshCw, Star,
+  Loader2, RefreshCw, Star, CheckCircle2,
 } from "lucide-react";
 import {
   Order, OrderStatus, STATUS_LABELS, STATUS_ICONS,

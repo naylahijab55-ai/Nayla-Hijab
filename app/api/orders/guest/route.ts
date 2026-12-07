@@ -6,6 +6,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/adminServer";
 import { notifyAdminNewOrder } from "@/lib/notifications";
+import {
+  sanitizeText,
+  isValidEmail,
+  isValidPhone,
+  containsSqlInjection,
+  containsXss,
+} from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,8 +27,42 @@ export async function POST(req: NextRequest) {
       items,
     } = body;
 
+    // 🔒 Sanitize inputs
+    const cleanBuyerName = sanitizeText(buyer_name || "");
+    const cleanBuyerPhone = sanitizeText(buyer_phone || "");
+    const cleanBuyerEmail = sanitizeText(buyer_email || "");
+    const cleanBuyerAddress = sanitizeText(buyer_address || "");
+
+    // 🔒 Security checks
+    if (containsSqlInjection(cleanBuyerName) || containsXss(cleanBuyerName) ||
+        containsSqlInjection(cleanBuyerAddress) || containsXss(cleanBuyerAddress)) {
+      console.warn("⚠️ Security: Potential attack in guest order", { 
+        buyer_name: cleanBuyerName,
+        buyer_address: cleanBuyerAddress.slice(0, 50)
+      });
+      return NextResponse.json(
+        { success: false, message: "Input mengandung karakter yang tidak diizinkan." },
+        { status: 400 }
+      );
+    }
+
+    // 🔒 Validate email and phone if provided
+    if (cleanBuyerEmail && !isValidEmail(cleanBuyerEmail)) {
+      return NextResponse.json(
+        { success: false, message: "Format email tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    if (cleanBuyerPhone && !isValidPhone(cleanBuyerPhone)) {
+      return NextResponse.json(
+        { success: false, message: "Format nomor telepon tidak valid. Gunakan format Indonesia (08xx atau +62xx)." },
+        { status: 400 }
+      );
+    }
+
     // Validasi input wajib
-    if (!buyer_name || !items?.length) {
+    if (!cleanBuyerName || !items?.length) {
       return NextResponse.json(
         { success: false, message: "Data pesanan tidak lengkap." },
         { status: 400 }
@@ -53,10 +94,10 @@ export async function POST(req: NextRequest) {
       .insert({
         order_number: orderNumber,
         user_id: null, // Guest user
-        buyer_name: String(buyer_name).slice(0, 150),
-        buyer_phone: String(buyer_phone || "-").slice(0, 20),
-        buyer_email: String(buyer_email || "").slice(0, 150),
-        address: String(buyer_address || "Alamat tidak diisi").slice(0, 500), // Gunakan 'address' bukan 'buyer_address'
+        buyer_name: cleanBuyerName.slice(0, 150),
+        buyer_phone: cleanBuyerPhone.slice(0, 20) || "-",
+        buyer_email: cleanBuyerEmail.slice(0, 150),
+        address: cleanBuyerAddress.slice(0, 500) || "Alamat tidak diisi",
         payment_method: "whatsapp",
         subtotal,
         shipping_fee: Number(shipping_fee || 0),
@@ -80,9 +121,9 @@ export async function POST(req: NextRequest) {
       order_id: order.id,
       item_id: it.item_id || null,
       outfit_id: it.outfit_id || null,
-      item_name: String(it.name || it.item_name || "").slice(0, 200),
-      item_brand: String(it.brand || it.item_brand || "").slice(0, 100),
-      variant_name: String(it.variant_name || it.color || "").slice(0, 100),
+      item_name: sanitizeText(String(it.name || it.item_name || "")).slice(0, 200),
+      item_brand: sanitizeText(String(it.brand || it.item_brand || "")).slice(0, 100),
+      variant_name: sanitizeText(String(it.variant_name || it.color || "")).slice(0, 100),
       image_url: String(it.image_url || it.outfitImage || "").slice(0, 500),
       price: Number(it.price || 0),
       quantity: Number(it.quantity || 1),
@@ -141,7 +182,13 @@ export async function POST(req: NextRequest) {
 
     // Push notification jika tersedia
     try {
-      await notifyAdminNewOrder(itemNames + extra, totalStr);
+      await notifyAdminNewOrder({
+        buyerName: buyer_name,
+        items: itemNames + extra,
+        total: totalStr,
+        orderId: order.id,
+        orderNumber: orderNumber,
+      });
     } catch (pushErr) {
       console.error("Gagal kirim push notification:", pushErr);
     }
