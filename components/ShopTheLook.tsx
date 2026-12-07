@@ -19,26 +19,32 @@ interface ShopTheLookProps {
   outfitId?: string;
 }
 
-function buildWaLink(item: OutfitItem, addr?: UserAddress | null): string {
+function buildWaLink(item: OutfitItem, addr?: UserAddress | null, selectedSize?: string, selectedColor?: string): string {
   const addrBlock = addr ? `\n\n📍 *Alamat Pengiriman:*\n${formatAddressForWA(addr)}` : "";
+  const sizeText = selectedSize ? `\nUkuran: ${selectedSize}` : "";
+  const colorText = selectedColor ? `\nWarna: ${selectedColor}` : "";
   const text = encodeURIComponent(
     `Halo Nayla Hijab! Saya ingin memesan produk berikut:\n\n` +
     `Produk: ${item.name}` +
     (item.brand ? `\nBrand: ${item.brand}` : "") +
     (item.price ? `\nHarga: Rp ${item.price.toLocaleString("id-ID")}` : "") +
+    sizeText +
+    colorText +
     addrBlock +
     `\n\nMohon dikonfirmasi ketersediaan dan segera diproses. Terima kasih 😊`
   );
   return `https://wa.me/${WA_NUMBER}?text=${text}`;
 }
 
-function buildWaLinkMultiple(items: OutfitItem[], addr?: UserAddress | null): string {
+function buildWaLinkMultiple(items: OutfitItem[], addr?: UserAddress | null, selectedSizes?: Record<string, string>, selectedColors?: Record<string, string>): string {
   const list = items
     .map(
       (it, i) =>
         `${i + 1}. ${it.name}` +
         (it.brand ? ` (${it.brand})` : "") +
-        (it.price ? ` - Rp ${it.price.toLocaleString("id-ID")}` : "")
+        (it.price ? ` - Rp ${it.price.toLocaleString("id-ID")}` : "") +
+        (selectedSizes?.[it.id] ? ` [Ukuran: ${selectedSizes[it.id]}]` : "") +
+        (selectedColors?.[it.id] ? ` [Warna: ${selectedColors[it.id]}]` : "")
     )
     .join("\n");
   const addrBlock = addr ? `\n\n📍 *Alamat Pengiriman:*\n${formatAddressForWA(addr)}` : "";
@@ -57,6 +63,7 @@ export default function ShopTheLook({
 }: ShopTheLookProps) {
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [selectedColors, setSelectedColors] = useState<Record<string, string>>({});
   const { shippingFee } = useShippingFee();
   const discount = useActiveDiscount();
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
@@ -120,7 +127,11 @@ export default function ShopTheLook({
                 type="button"
                 onClick={() => {
                   setSelectedReceiptItems(
-                    items.map((it) => ({ ...it, size: selectedSizes[it.id] || "M" }))
+                    items.map((it) => ({ 
+                      ...it, 
+                      size: selectedSizes[it.id] || "M",
+                      color: selectedColors[it.id] || it.colors?.[0]
+                    }))
                   );
                   setIsReceiptOpen(true);
                 }}
@@ -131,7 +142,7 @@ export default function ShopTheLook({
               </button>
 
               <a
-                href={buildWaLinkMultiple(items, userAddress)}
+                href={buildWaLinkMultiple(items, userAddress, selectedSizes, selectedColors)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
@@ -246,6 +257,53 @@ export default function ShopTheLook({
                       );
                     })}
                   </div>
+
+                  {/* Pilihan Warna */}
+                  {item.colors && item.colors.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      <span className="text-[10px] font-black text-foreground/50 uppercase">Warna:</span>
+                      {item.colors.map((color) => {
+                        const chosen = (selectedColors[item.id] || item.colors?.[0] || "Hitam") === color;
+                        const colorMap: Record<string, string> = {
+                          "Hitam": "#000000",
+                          "Putih": "#FFFFFF",
+                          "Warm Grey": "#8B8B7E",
+                          "Biscuit": "#D4A574",
+                          "Mahogany": "#8B2D2D",
+                          "Khaki": "#C5A877",
+                          "Blush": "#FFB3BA",
+                          "Dusty Rose": "#C9B4B4",
+                          "Navy": "#001F3F",
+                          "Sage Green": "#6B9D7F",
+                          "Olive": "#6B8E23",
+                          "Plum": "#8B4789",
+                          "Chocolate": "#7B3F0A",
+                        };
+                        const bgColor = colorMap[color] || "#CCCCCC";
+                        
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => setSelectedColors((prev) => ({ ...prev, [item.id]: color }))}
+                            className={`px-2.5 py-1 rounded-lg text-[9px] font-bold border transition-all flex items-center gap-1.5 ${
+                              chosen
+                                ? "bg-primary/20 text-primary border-primary shadow-xs"
+                                : "bg-white text-foreground/70 border-border hover:bg-secondary"
+                            }`}
+                            title={color}
+                          >
+                            <div
+                              className="w-3 h-3 rounded-full border border-black/20"
+                              style={{ backgroundColor: bgColor }}
+                            />
+                            {color}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {item.price && (
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       {isDiscountApplicable(discount, outfitId) ? (
@@ -274,7 +332,11 @@ export default function ShopTheLook({
                     type="button"
                     onClick={() => {
                       setSelectedReceiptItems([
-                        { ...item, size: selectedSizes[item.id] || "M" },
+                        { 
+                          ...item, 
+                          size: selectedSizes[item.id] || "M",
+                          color: selectedColors[item.id] || item.colors?.[0]
+                        },
                       ]);
                       setIsReceiptOpen(true);
                     }}
@@ -297,6 +359,7 @@ export default function ShopTheLook({
                         affiliate_url: buildWaLink(item),
                         outfitId,
                         outfitImage: imageUrl,
+                        colors: item.colors,
                       });
                       notifyCartToast("added", item.name);
                     }}
@@ -317,7 +380,7 @@ export default function ShopTheLook({
                     </span>
                   ) : (
                     <a
-                      href={buildWaLink(item, userAddress)}
+                      href={buildWaLink(item, userAddress, selectedSizes[item.id], selectedColors[item.id])}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => {

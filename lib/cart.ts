@@ -9,6 +9,12 @@ export interface CartItem {
   outfitImage?: string;
   quantity: number;
   addedAt: number;
+  /** Array pilihan warna yang tersedia dari produk */
+  colors?: string[];
+  /** Ukuran yang dipilih pengguna */
+  size?: string;
+  /** Warna yang dipilih pengguna */
+  color?: string;
 }
 
 const STORAGE_KEY = "curated_ootd_cart";

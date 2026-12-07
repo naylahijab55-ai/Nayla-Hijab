@@ -414,18 +414,48 @@ export default function AdminOrdersPage() {
 
             {/* Form reject */}
             {actionType === "reject" && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-black text-foreground">
-                  Alasan Penolakan <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Contoh: Stok habis, produk sedang tidak tersedia…"
-                  rows={3}
-                  className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-300 resize-none"
-                />
-              </div>
+              <>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-black text-foreground">
+                    Alasan Penolakan <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    placeholder="Contoh: Stok habis, produk sedang tidak tersedia…"
+                    rows={3}
+                    className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-300 resize-none"
+                  />
+                </div>
+                
+                {/* Info tambahan untuk guest order */}
+                {actionOrder && !actionOrder.user_id && actionOrder.buyer_phone && actionOrder.buyer_phone !== "-" && (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 space-y-2">
+                    <p className="text-xs font-bold text-amber-900 flex items-center gap-2">
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Guest Order - Notifikasi Manual via WhatsApp
+                    </p>
+                    <p className="text-xs text-amber-800">
+                      Setelah reject, hubungi pembeli via WhatsApp untuk memberitahu alasan penolakan:
+                    </p>
+                    <a
+                      href={`https://wa.me/${actionOrder.buyer_phone.replace(/^0/, '62')}?text=${encodeURIComponent(
+                        `Halo ${actionOrder.buyer_name},\n\n` +
+                        `Mohon maaf, pesanan kamu #${actionOrder.order_number} tidak dapat kami proses.\n\n` +
+                        `*Alasan:* ${rejectReason || '[Alasan akan diisi setelah reject]'}\n\n` +
+                        `Silakan hubungi kami untuk informasi lebih lanjut atau melakukan pemesanan ulang.\n\n` +
+                        `Terima kasih atas pengertiannya. 🙏`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#25D366] hover:bg-[#1db954] text-white text-xs font-bold shadow-sm transition-all"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Kirim Notifikasi via WhatsApp
+                    </a>
+                  </div>
+                )}
+              </>
             )}
 
             {/* Form update status */}
@@ -462,9 +492,38 @@ export default function AdminOrdersPage() {
 
             {/* Konfirmasi approve */}
             {actionType === "approve" && (
-              <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800 font-medium">
-                Pesanan akan dikonfirmasi dan pembeli akan mendapat notifikasi bahwa pesanannya sudah diterima.
-              </div>
+              <>
+                <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800 font-medium">
+                  Pesanan akan dikonfirmasi dan pembeli akan mendapat notifikasi bahwa pesanannya sudah diterima.
+                </div>
+                
+                {/* Info tambahan untuk guest order */}
+                {actionOrder && !actionOrder.user_id && actionOrder.buyer_phone && actionOrder.buyer_phone !== "-" && (
+                  <div className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 space-y-2">
+                    <p className="text-xs font-bold text-blue-900 flex items-center gap-2">
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Guest Order - Notifikasi Manual via WhatsApp
+                    </p>
+                    <p className="text-xs text-blue-800">
+                      Pesanan ini dari pembeli tanpa akun. Setelah approve, hubungi pembeli via WhatsApp untuk konfirmasi:
+                    </p>
+                    <a
+                      href={`https://wa.me/${actionOrder.buyer_phone.replace(/^0/, '62')}?text=${encodeURIComponent(
+                        `Halo ${actionOrder.buyer_name}! 🎉\n\n` +
+                        `Kabar gembira! Pesanan kamu #${actionOrder.order_number} telah DIKONFIRMASI oleh Admin Nayla Hijab.\n\n` +
+                        `Pesanan kamu sedang kami proses dan akan segera dikirim. Kami akan memberikan update lebih lanjut tentang status pengiriman.\n\n` +
+                        `Terima kasih sudah berbelanja di Nayla Hijab! 🧕✨`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#25D366] hover:bg-[#1db954] text-white text-xs font-bold shadow-sm transition-all"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Kirim Notifikasi via WhatsApp
+                    </a>
+                  </div>
+                )}
+              </>
             )}
 
             {actionError && (

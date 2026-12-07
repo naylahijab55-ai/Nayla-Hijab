@@ -59,8 +59,8 @@ export default function WishlistToast() {
   const isAdded = toast.action === "added";
 
   return (
-    <div className="fixed top-20 right-4 sm:right-6 z-[100] max-w-sm w-full animate-in fade-in slide-in-from-top-4 duration-300 pointer-events-none">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3.5 shadow-2xl backdrop-blur-xl dark:bg-card/95">
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] max-w-md w-full px-4 animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-none">
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3.5 shadow-2xl backdrop-blur-xl dark:bg-card/95 mx-auto">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
             isAdded

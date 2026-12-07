@@ -72,7 +72,7 @@ Pembaruan akan dicantumkan di halaman ini bersama dengan tanggal pembaruan terba
     title: "9. Kontak Kami",
     content: `Jika kamu memiliki pertanyaan, saran, atau permintaan terkait privasi dan perlindungan data kamu, jangan ragu untuk menghubungi kami:
 
-Email: naylahijab27@gmail.com
+Email: naylahijab55@gmail.com
 WhatsApp: 082321863369`,
   },
 ];

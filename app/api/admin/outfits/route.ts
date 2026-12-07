@@ -32,7 +32,10 @@ export async function GET() {
       `)
       .order("created_at", { ascending: false });
 
-    if (error) throw error;
+    if (error) {
+      console.warn("Gagal memuat outfits admin:", error.message);
+      return NextResponse.json({ success: true, outfits: [] });
+    }
     return NextResponse.json({ success: true, outfits: data });
   } catch (err: any) {
     return NextResponse.json(
@@ -94,14 +97,16 @@ export async function POST(req: NextRequest) {
           return digits ? parseInt(digits, 10) : null;
         })(),
         affiliate_url: it.affiliate_url || "",
-        x:
+        x_pos:
           it.x !== undefined && it.x !== null && !isNaN(Number(it.x))
-            ? Math.round(Number(it.x))
-            : null,
-        y:
+            ? Number(it.x)
+            : (it.x_pos !== undefined ? Number(it.x_pos) : 50),
+        y_pos:
           it.y !== undefined && it.y !== null && !isNaN(Number(it.y))
-            ? Math.round(Number(it.y))
-            : null,
+            ? Number(it.y)
+            : (it.y_pos !== undefined ? Number(it.y_pos) : 50),
+        colors: Array.isArray(it.colors) ? it.colors : [],
+        sizes:  Array.isArray((it as any).sizes) ? (it as any).sizes : ["S","M","L","XL"],
       }));
 
       const { error: itemsError } = await db
@@ -176,14 +181,16 @@ export async function PUT(req: NextRequest) {
           return digits ? parseInt(digits, 10) : null;
         })(),
         affiliate_url: it.affiliate_url || "",
-        x:
+        x_pos:
           it.x !== undefined && it.x !== null && !isNaN(Number(it.x))
-            ? Math.round(Number(it.x))
-            : null,
-        y:
+            ? Number(it.x)
+            : (it.x_pos !== undefined ? Number(it.x_pos) : 50),
+        y_pos:
           it.y !== undefined && it.y !== null && !isNaN(Number(it.y))
-            ? Math.round(Number(it.y))
-            : null,
+            ? Number(it.y)
+            : (it.y_pos !== undefined ? Number(it.y_pos) : 50),
+        colors: Array.isArray(it.colors) ? it.colors : [],
+        sizes:  Array.isArray((it as any).sizes) ? (it as any).sizes : ["S","M","L","XL"],
       }));
 
       const { error: itemsError } = await db

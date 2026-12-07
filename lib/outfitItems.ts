@@ -6,9 +6,12 @@ export function normalizeOutfitItems(raw: unknown): OutfitItem[] {
 
   return raw.map((item) => {
     const row = item as Record<string, unknown>;
-    const xRaw = row.x;
-    const yRaw = row.y;
+    // DB menyimpan x_pos/y_pos, tapi OutfitItem interface menggunakan x/y
+    const xRaw = row.x_pos ?? row.x;
+    const yRaw = row.y_pos ?? row.y;
     const priceRaw = row.price;
+    const colorsRaw = Array.isArray(row.colors) ? row.colors : [];
+    const sizesRaw = Array.isArray((row as any).sizes) ? (row as any).sizes : ["S","M","L","XL"];
     const stockRaw = (row as any).stock ?? (row as any).affiliate_url;
 
     // Parsing stock: jika affiliate_url menyimpan angka sisa stok
@@ -37,6 +40,8 @@ export function normalizeOutfitItems(raw: unknown): OutfitItem[] {
         yRaw != null && yRaw !== "" && !Number.isNaN(Number(yRaw))
           ? Number(yRaw)
           : undefined,
+      colors: colorsRaw.map((c) => String(c)),
+      sizes:  sizesRaw.map((s) => String(s)),
     };
   });
 }

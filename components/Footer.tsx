@@ -95,8 +95,8 @@ export default function Footer() {
   const socialLinks = [
     {
       name: "Gmail / Email",
-      href: "mailto:naylahijab27@gmail.com",
-      label: "naylahijab27@gmail.com",
+      href: "mailto:naylahijab55@gmail.com",
+      label: "naylahijab55@gmail.com",
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
@@ -246,14 +246,14 @@ export default function Footer() {
               <ul className="space-y-2.5 text-xs sm:text-sm font-semibold text-foreground/70">
                 <li>
                   <a
-                    href="mailto:naylahijab27@gmail.com"
+                    href="mailto:naylahijab55@gmail.com"
                     className="inline-flex items-center gap-2 hover:text-primary transition-colors"
                   >
                     <svg className="h-4 w-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="16" x="2" y="4" rx="2" />
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
-                    <span>naylahijab27@gmail.com</span>
+                    <span>naylahijab55@gmail.com</span>
                   </a>
                 </li>
                 <li>

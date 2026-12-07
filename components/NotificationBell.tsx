@@ -13,12 +13,21 @@ import { createClient } from "@/lib/supabase/client";
 export interface Notification {
   id: string;
   role: "user" | "admin";
-  type: "new_order" | "order_confirmed" | "info";
+  type:
+    | "new_order"
+    | "order_confirmed"
+    | "order_status"
+    | "order_rejected"
+    | "order_completed"
+    | "courier_rated"
+    | "courier_location"
+    | "info";
   title: string;
   body: string;
   data: Record<string, unknown>;
   is_read: boolean;
   created_at: string;
+  order_id?: string | null;
 }
 
 interface Props {
@@ -36,8 +45,13 @@ function timeAgo(dateStr: string): string {
 }
 
 function NotifIcon({ type }: { type: Notification["type"] }) {
-  if (type === "new_order") return <ShoppingBag className="h-4 w-4 text-amber-500" />;
-  if (type === "order_confirmed") return <Package className="h-4 w-4 text-green-500" />;
+  if (type === "new_order")        return <ShoppingBag className="h-4 w-4 text-amber-500" />;
+  if (type === "order_confirmed")  return <Package className="h-4 w-4 text-green-500" />;
+  if (type === "order_status")     return <Package className="h-4 w-4 text-blue-500" />;
+  if (type === "order_rejected")   return <Package className="h-4 w-4 text-red-500" />;
+  if (type === "order_completed")  return <Package className="h-4 w-4 text-emerald-500" />;
+  if (type === "courier_location") return <Package className="h-4 w-4 text-cyan-500" />;
+  if (type === "courier_rated")    return <Package className="h-4 w-4 text-amber-400" />;
   return <Info className="h-4 w-4 text-blue-500" />;
 }
 
@@ -199,11 +213,20 @@ export default function NotificationBell({ role = "user" }: Props) {
   }
 
   // ── Mark satu notif as read ──────────────────────────────
-  async function markRead(id: string) {
-    await fetch(`/api/notifications/${id}/read`, { method: "PATCH" });
+  async function markRead(notif: Notification) {
+    await fetch(`/api/notifications/${notif.id}/read`, { method: "PATCH" });
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+      prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n))
     );
+    // Navigasi ke halaman pesanan jika notif terkait order
+    const orderTypes = ["new_order","order_confirmed","order_status","order_rejected","order_completed","courier_location","courier_rated"];
+    if (orderTypes.includes(notif.type)) {
+      if (notif.order_id) {
+        window.location.href = `/account/orders/${notif.order_id}`;
+      } else {
+        window.location.href = "/account/orders";
+      }
+    }
   }
 
   return (
@@ -319,7 +342,7 @@ export default function NotificationBell({ role = "user" }: Props) {
                 <button
                   key={notif.id}
                   type="button"
-                  onClick={() => markRead(notif.id)}
+                  onClick={() => markRead(notif)}
                   className={`w-full text-left flex items-start gap-3 p-3.5 hover:bg-secondary/60 transition-colors ${
                     !notif.is_read ? "bg-primary/5" : ""
                   }`}

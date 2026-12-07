@@ -36,7 +36,7 @@ export async function GET(
         .select("id, user_id, status, tracking_active")
         .eq("id", id)
         .eq("user_id", userData.user.id)
-        .single();
+        .maybeSingle();
 
       if (!order) {
         return NextResponse.json({ success: false, message: "Pesanan tidak ditemukan." }, { status: 404 });
@@ -79,7 +79,7 @@ export async function POST(
       .from("orders")
       .select("id, status, tracking_active")
       .eq("id", id)
-      .single();
+      .maybeSingle();
 
     if (!order || order.status !== "shipping") {
       return NextResponse.json(

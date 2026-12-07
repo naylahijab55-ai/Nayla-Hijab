@@ -124,7 +124,7 @@ export default function FAQPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a
-                href="mailto:naylahijab27@gmail.com"
+                href="mailto:naylahijab55@gmail.com"
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-2.5 text-xs font-black text-foreground hover:border-primary hover:text-primary transition-all shadow-sm"
               >
                 <Mail className="h-4 w-4" /> Email Kami

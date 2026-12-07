@@ -30,6 +30,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: "DB unavailable" }, { status: 503 });
     }
 
+    // Query order dengan explicitly menggunakan service role untuk bypass RLS
     const { data: order, error } = await db
       .from("orders")
       .select(`
@@ -40,10 +41,22 @@ export async function GET(
         courier_ratings(*)
       `)
       .eq("id", id)
-      .single();
+      .maybeSingle(); // Gunakan maybeSingle untuk handle NULL user_id
 
-    if (error || !order) {
-      return NextResponse.json({ success: false, message: "Pesanan tidak ditemukan." }, { status: 404 });
+    if (error) {
+      console.error("❌ Order fetch error:", { id, error });
+      return NextResponse.json({ 
+        success: false, 
+        message: `Gagal mengambil pesanan: ${error.message}` 
+      }, { status: 500 });
+    }
+
+    if (!order) {
+      console.error("❌ Order not found:", { id });
+      return NextResponse.json({ 
+        success: false, 
+        message: "Pesanan tidak ditemukan." 
+      }, { status: 404 });
     }
 
     if (order.order_status_histories) {
@@ -93,12 +106,24 @@ export async function PATCH(
     // Ambil order untuk validasi dan notifikasi
     const { data: order, error: fetchError } = await db
       .from("orders")
-      .select("id, order_number, user_id, status, courier_name, buyer_name, buyer_phone, buyer_address")
+      .select("id, order_number, user_id, status, courier_name, buyer_name, buyer_phone, address")
       .eq("id", id)
-      .single();
+      .maybeSingle(); // Gunakan maybeSingle untuk handle NULL user_id
 
-    if (fetchError || !order) {
-      return NextResponse.json({ success: false, message: "Pesanan tidak ditemukan." }, { status: 404 });
+    if (fetchError) {
+      console.error("❌ Order fetch error:", { id, fetchError });
+      return NextResponse.json({ 
+        success: false, 
+        message: `Gagal mengambil pesanan: ${fetchError.message}` 
+      }, { status: 500 });
+    }
+
+    if (!order) {
+      console.error("❌ Order not found:", { id });
+      return NextResponse.json({ 
+        success: false, 
+        message: "Pesanan tidak ditemukan." 
+      }, { status: 404 });
     }
 
     // Siapkan payload update
@@ -219,37 +244,56 @@ export async function PATCH(
     }
 
     // Catat riwayat
+    const historyNote = order.user_id 
+      ? (note || STATUS_MESSAGES[status as OrderStatus] || "")
+      : `${note || STATUS_MESSAGES[status as OrderStatus] || ""} ${order.buyer_phone && order.buyer_phone !== "-" ? "(Guest - Notifikasi via WhatsApp)" : "(Guest)"}`;
+
     await db.from("order_status_histories").insert({
       order_id: id,
       status,
-      note: note || STATUS_MESSAGES[status as OrderStatus] || "",
+      note: historyNote,
       changed_by: label,
     });
 
     // Kirim notifikasi ke user
     if (order.user_id) {
+      // User yang login - kirim notifikasi push/bell
+      console.log(`✅ Sending notification to user_id: ${order.user_id}`);
       const statusMsg = STATUS_MESSAGES[status as OrderStatus] ?? "";
-      if (status === "confirmed") {
-        await notifyUserOrderConfirmed(order.user_id, {
-          orderNumber: order.order_number,
-          message: statusMsg,
-          orderId: id,
-        });
-      } else if (status === "cancelled") {
-        await notifyUserOrderRejected(order.user_id, {
-          orderNumber: order.order_number,
-          reason: cancel_reason || "Tidak ada alasan yang diberikan.",
-          orderId: id,
-        });
-      } else {
-        await notifyUserOrderStatus(order.user_id, {
-          orderNumber: order.order_number,
-          status,
-          message: statusMsg,
-          orderId: id,
-          manualNote: note || undefined,
-        });
+      
+      try {
+        if (status === "confirmed") {
+          await notifyUserOrderConfirmed(order.user_id, {
+            orderNumber: order.order_number,
+            message: statusMsg,
+            orderId: id,
+          });
+          console.log(`✅ Confirmed notification sent for order ${order.order_number}`);
+        } else if (status === "cancelled") {
+          await notifyUserOrderRejected(order.user_id, {
+            orderNumber: order.order_number,
+            reason: cancel_reason || "Tidak ada alasan yang diberikan.",
+            orderId: id,
+          });
+          console.log(`✅ Rejected notification sent for order ${order.order_number}`);
+        } else {
+          await notifyUserOrderStatus(order.user_id, {
+            orderNumber: order.order_number,
+            status,
+            message: statusMsg,
+            orderId: id,
+            manualNote: note || undefined,
+          });
+          console.log(`✅ Status notification sent for order ${order.order_number}`);
+        }
+      } catch (notifError) {
+        console.error(`❌ Failed to send notification:`, notifError);
       }
+    } else if (order.buyer_phone && order.buyer_phone !== "-") {
+      // Guest user - siapkan info untuk notifikasi WhatsApp
+      console.log(`📱 Guest order status update: ${order.order_number} -> ${status}`);
+      console.log(`   Buyer: ${order.buyer_name} (${order.buyer_phone})`);
+      console.log(`   Admin should send WhatsApp notification manually`);
     }
 
     // Jika mulai shipping, buat/update courier_location untuk order ini

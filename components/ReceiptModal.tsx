@@ -13,6 +13,7 @@ export interface ReceiptItem {
   price?: number;
   quantity?: number;
   size?: string;
+  color?: string;
 }
 
 interface ReceiptModalProps {
@@ -34,6 +35,7 @@ export default function ReceiptModal({
 }: ReceiptModalProps) {
   const [downloading, setDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [stockUpdated, setStockUpdated] = useState(false);
   const [savedAddr, setSavedAddr] = useState<SavedAddress | null>(null);
   const orderSubmittedRef = useRef(false);
   const { shippingFee: defaultShippingFee } = useShippingFee();
@@ -43,6 +45,7 @@ export default function ReceiptModal({
     if (isOpen) {
       setSavedAddr(getSavedAddress());
       orderSubmittedRef.current = false;
+      setStockUpdated(false);
     }
   }, [isOpen]);
 
@@ -79,24 +82,37 @@ export default function ReceiptModal({
       if (!orderSubmittedRef.current && items.length > 0) {
         orderSubmittedRef.current = true;
         const addr = savedAddr || getSavedAddress();
-        fetch("/api/orders", {
+        fetch("/api/orders/guest", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             buyer_name: addr?.name || "Pembeli Nayla Hijab",
             buyer_phone: addr?.phone || "-",
             buyer_address: addr?.address || "Alamat belum diisi",
+            buyer_email: addr?.email || "",
             shipping_fee: shippingFee,
             payment_method: "whatsapp",
             items: items.map((it) => ({
-              item_id: it.id,
+              item_id: it.id, // ID produk untuk pengurangan stok
+              name: it.name,
               item_name: it.name,
               brand: it.brand || "",
+              item_brand: it.brand || "",
               price: it.price || 0,
               quantity: it.quantity || 1,
             })),
           }),
-        }).catch(() => {
+        }).then(async (res) => {
+          if (res.ok) {
+            console.log("✅ Pesanan berhasil dibuat, stok otomatis berkurang");
+            setStockUpdated(true);
+            setTimeout(() => setStockUpdated(false), 3000);
+          } else {
+            console.error("❌ Gagal membuat pesanan:", await res.text());
+            orderSubmittedRef.current = false;
+          }
+        }).catch((err) => {
+          console.error("❌ Error saat submit order:", err);
           orderSubmittedRef.current = false;
         });
       }
@@ -219,8 +235,9 @@ export default function ReceiptModal({
         ctx.fillStyle = "#94A3B8";
         const brandText = item.brand ? `${item.brand} • ` : "";
         const sizeText = item.size ? `Ukuran: ${item.size} • ` : "";
+        const colorText = item.color ? `Warna: ${item.color} • ` : "";
         const qtyText = qty > 1 ? `${qty} x Rp ${price.toLocaleString("id-ID")}` : "Qty: 1";
-        ctx.fillText(`${brandText}${sizeText}${qtyText}`, 24, y);
+        ctx.fillText(`${brandText}${sizeText}${colorText}${qtyText}`, 24, y);
       });
 
       // Garis Pemisah Subtotal & Ongkir
@@ -389,6 +406,16 @@ export default function ReceiptModal({
           </p>
         </div>
 
+        {/* Notifikasi Stok Berhasil Dikurangi */}
+        {stockUpdated && (
+          <div className="mx-3.5 mt-2 p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-950 flex items-center gap-2 shrink-0 animate-in fade-in slide-in-from-top-2 duration-300">
+            <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+            <p className="text-[10px] sm:text-[11px] leading-tight font-medium text-emerald-900">
+              <strong>Berhasil!</strong> Stok produk telah berkurang sesuai pesanan Anda.
+            </p>
+          </div>
+        )}
+
         {/* Tampilan Struk Fisik yang Compact */}
         <div className="p-3 sm:p-3.5 overflow-y-auto flex-1">
           <div className="border-2 border-dashed border-gray-300 rounded-xl p-3 sm:p-4 bg-[#fafafa] font-mono text-[11px] text-gray-800 space-y-2.5 shadow-xs">
@@ -441,6 +468,7 @@ export default function ReceiptModal({
                       <span>
                         {item.brand ? `${item.brand} • ` : ""}
                         {item.size ? `Ukuran: ${item.size} • ` : ""}
+                        {item.color ? `Warna: ${item.color} • ` : ""}
                         {qty > 1 ? `${qty} x Rp ${price.toLocaleString("id-ID")}` : "Qty: 1"}
                       </span>
                     </div>

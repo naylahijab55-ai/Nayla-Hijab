@@ -119,9 +119,10 @@ export async function notifyAdminNewOrder(orderInfo: {
 
 /** Notifikasi ke user bahwa pesanan dikonfirmasi/diterima */
 export async function notifyUserOrderConfirmed(
-  userId: string,
+  userId: string | null,
   orderInfo: { items?: string; message?: string; orderId?: string; orderNumber?: string }
 ) {
+  if (!userId) return null; // Skip untuk guest orders
   return createNotification({
     userId,
     role: "user",

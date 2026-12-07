@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   Heart,
   User,
+  Package,
 } from "lucide-react";
 import { getWishlist, WISHLIST_UPDATED_EVENT } from "@/lib/wishlist";
 import { getCartCount, CART_UPDATED_EVENT } from "@/lib/cart";
@@ -114,6 +115,15 @@ export default function BottomNav({ initialIsLoggedIn }: BottomNavProps) {
       icon: ShoppingBag,
       isActive: isKeranjangActive,
       badge: cartCount > 0 ? (cartCount > 99 ? "99+" : cartCount) : null,
+      requiresAuth: true,
+    },
+    {
+      id: "pesanan",
+      label: "Pesanan",
+      href: "/account/orders",
+      icon: Package,
+      isActive: pathname.startsWith("/account/orders"),
+      badge: null,
       requiresAuth: true,
     },
     {

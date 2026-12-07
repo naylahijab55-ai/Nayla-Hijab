@@ -29,28 +29,34 @@ import { UserAddress, formatAddressForWA } from "@/lib/userAddress";
 
 const WA_NUMBER = "6282321863369";
 
-function buildWaLink(item: CartItem, addr?: UserAddress | null): string {
+function buildWaLink(item: CartItem, addr?: UserAddress | null, selectedSize?: string, selectedColor?: string): string {
   const addrBlock = addr ? `\n\n📍 *Alamat Pengiriman:*\n${formatAddressForWA(addr)}` : "";
+  const sizeText = selectedSize ? `\nUkuran: ${selectedSize}` : "";
+  const colorText = selectedColor ? `\nWarna: ${selectedColor}` : "";
   const text = encodeURIComponent(
     `Halo Nayla Hijab! Saya ingin memesan produk berikut:\n\n` +
     `Produk: ${item.name}` +
     (item.brand ? `\nBrand: ${item.brand}` : "") +
     (item.price ? `\nHarga: Rp ${item.price.toLocaleString("id-ID")}` : "") +
     (item.quantity > 1 ? `\nJumlah: ${item.quantity}` : "") +
+    sizeText +
+    colorText +
     addrBlock +
     `\n\nMohon dikonfirmasi ketersediaan dan segera diproses. Terima kasih 😊`
   );
   return `https://wa.me/${WA_NUMBER}?text=${text}`;
 }
 
-function buildWaLinkAll(items: CartItem[], addr?: UserAddress | null): string {
+function buildWaLinkAll(items: CartItem[], addr?: UserAddress | null, selectedSizes?: Record<string, string>, selectedColors?: Record<string, string>): string {
   const list = items
     .map(
       (it) =>
         `- ${it.name}` +
         (it.brand ? ` (${it.brand})` : "") +
         (it.price ? ` Rp ${it.price.toLocaleString("id-ID")}` : "") +
-        (it.quantity > 1 ? ` x${it.quantity}` : "")
+        (it.quantity > 1 ? ` x${it.quantity}` : "") +
+        (selectedSizes?.[it.id] ? ` [${selectedSizes[it.id]}]` : "") +
+        (selectedColors?.[it.id] ? ` [${selectedColors[it.id]}]` : "")
     )
     .join("\n");
   const addrBlock = addr ? `\n\n📍 *Alamat Pengiriman:*\n${formatAddressForWA(addr)}` : "";
@@ -68,6 +74,7 @@ export default function CartPage() {
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [selectedReceiptItems, setSelectedReceiptItems] = useState<ReceiptItem[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [selectedColors, setSelectedColors] = useState<Record<string, string>>({});
   const [userAddress, setUserAddress] = useState<UserAddress | null>(null);
   const { shippingFee } = useShippingFee();
 
@@ -274,6 +281,58 @@ export default function CartPage() {
                             );
                           })}
                         </div>
+
+                        {/* Pilihan Warna */}
+                        {item.colors && item.colors.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                            <span className="text-[10px] font-black text-foreground/50 uppercase">Warna:</span>
+                            {item.colors.map((color) => {
+                              const chosen = (selectedColors[item.id] || item.colors?.[0] || "Hitam") === color;
+                              const colorMap: Record<string, string> = {
+                                "Hitam": "#000000",
+                                "Putih": "#FFFFFF",
+                                "Warm Grey": "#8B8B7E",
+                                "Biscuit": "#D4A574",
+                                "Mahogany": "#8B2D2D",
+                                "Khaki": "#C5A877",
+                                "Blush": "#FFB3BA",
+                                "Dusty Rose": "#C9B4B4",
+                                "Navy": "#001F3F",
+                                "Sage Green": "#6B9D7F",
+                                "Olive": "#6B8E23",
+                                "Plum": "#8B4789",
+                                "Chocolate": "#7B3F0A",
+                                "Cream": "#FFFBF0",
+                                "Sage": "#B2C4A8",
+                                "Maroon": "#6B1A1A",
+                                "Coklat": "#7A4A2A",
+                                "Lilac": "#B8A9D0",
+                                "Tosca": "#4AB8B8",
+                              };
+                              const bgColor = colorMap[color] || "#CCCCCC";
+                              
+                              return (
+                                <button
+                                  key={color}
+                                  type="button"
+                                  onClick={() => setSelectedColors((prev) => ({ ...prev, [item.id]: color }))}
+                                  className={`px-2 py-0.5 rounded-md text-[9px] font-bold border transition-colors flex items-center gap-1 ${
+                                    chosen
+                                      ? "bg-primary/20 text-primary border-primary"
+                                      : "bg-white text-foreground/70 border-border hover:bg-secondary"
+                                  }`}
+                                  title={color}
+                                >
+                                  <div
+                                    className="w-2.5 h-2.5 rounded-full border border-black/20"
+                                    style={{ backgroundColor: bgColor }}
+                                  />
+                                  {color}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
                       <button
@@ -336,7 +395,7 @@ export default function CartPage() {
 
                         {/* WhatsApp Order Button */}
                         <a
-                          href={buildWaLink(item, userAddress)}
+                          href={buildWaLink(item, userAddress, selectedSizes[item.id], selectedColors[item.id])}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-2.5 py-1 text-xs font-bold bg-[#25D366] text-white rounded-full hover:bg-[#1db954] flex items-center gap-1 shadow-sm transition-all"
@@ -427,7 +486,7 @@ export default function CartPage() {
                     </button>
 
                     <a
-                      href={buildWaLinkAll(cartItems, userAddress)}
+                      href={buildWaLinkAll(cartItems, userAddress, selectedSizes, selectedColors)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerAdminOrderNotif(cartItems, totalPrice)}
@@ -443,7 +502,7 @@ export default function CartPage() {
                   {cartItems.map((item) => (
                     <a
                       key={item.id}
-                      href={buildWaLink(item, userAddress)}
+                      href={buildWaLink(item, userAddress, selectedSizes[item.id], selectedColors[item.id])}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between p-2 rounded-xl border border-border/80 hover:border-[#25D366] bg-secondary/50 hover:bg-[#25D366]/5 text-xs font-bold text-foreground transition-all group"
@@ -470,6 +529,7 @@ export default function CartPage() {
         items={selectedReceiptItems.map((it) => ({
           ...it,
           size: selectedSizes[it.id] || it.size || "M",
+          color: selectedColors[it.id] || it.color || it.colors?.[0],
         }))}
         waNumber={WA_NUMBER}
       />

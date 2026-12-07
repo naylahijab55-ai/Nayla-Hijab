@@ -69,7 +69,7 @@ Kamu tidak diizinkan untuk menyalin, memodifikasi, mendistribusikan, atau menggu
     title: "9. Hubungi Kami",
     content: `Jika kamu memiliki pertanyaan mengenai Syarat & Ketentuan ini, silakan hubungi kami:
 
-Email: naylahijab27@gmail.com
+Email: naylahijab55@gmail.com
 WhatsApp: 082321863369`,
   },
 ];

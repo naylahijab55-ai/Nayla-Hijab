@@ -30,6 +30,10 @@ export interface OutfitItem {
   affiliate_url: string;
   x?: number;
   y?: number;
+  /** Variasi warna yang tersedia, mis. ["Hitam", "Warm Grey", "Biscuit"] */
+  colors?: string[];
+  /** Ukuran yang tersedia */
+  sizes?: string[];
 }
 
 export interface Outfit {
