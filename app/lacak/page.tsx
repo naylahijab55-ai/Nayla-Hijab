@@ -18,6 +18,7 @@ import {
   Search,
   Users,
   ChevronDown,
+  Package,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 
@@ -464,6 +465,27 @@ export default function LacakLokasiPage() {
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Shortcut Pesanan — tampil untuk semua user (bukan admin) */}
+      {!isAdmin && (
+        <Link
+          href="/account/orders"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 to-amber-50/60 px-5 py-4 hover:from-primary/10 hover:border-primary/40 transition-all group shadow-sm"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
+              <Package className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-black text-foreground">Lihat Pesanan Saya</p>
+              <p className="text-xs text-foreground/50 font-medium">Riwayat & status semua pesanan</p>
+            </div>
+          </div>
+          <span className="text-xs font-black text-primary bg-primary/10 px-3 py-1.5 rounded-full group-hover:bg-primary group-hover:text-white transition-all">
+            Buka →
+          </span>
+        </Link>
+      )}
 
       {/* Status Box */}
       <div className={`rounded-3xl border p-5 sm:p-6 transition-all ${
