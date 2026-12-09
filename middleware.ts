@@ -66,11 +66,31 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/admin")) {
     const now = Date.now();
     const windowMs = 60 * 1000; // Jendela 1 menit
-    const maxRequests = 30; // Maksimal 30 request per menit per IP untuk API sensitif (dikurangi dari 45)
 
-    const record = ipRequestCounts.get(ip);
+    // Captcha punya mekanisme anti-bot sendiri — tidak perlu rate limit ketat
+    const isCaptcha = pathname.startsWith("/api/auth/captcha");
+
+    // Limit berbeda per jenis endpoint
+    const maxRequests = isCaptcha
+      ? 120  // captcha: longgar, di-load tiap halaman form
+      : pathname.startsWith("/api/auth/login") || pathname.startsWith("/api/auth/register")
+      ? 15   // login/register: ketat (brute-force protection)
+      : pathname.startsWith("/api/admin")
+      ? 60   // admin panel: sedang
+      : 60;  // auth lainnya: sedang
+
+    // Gunakan key per IP + path-prefix agar bucket tidak saling mempengaruhi
+    const bucketKey = isCaptcha
+      ? `${ip}::captcha`
+      : pathname.startsWith("/api/auth/login") || pathname.startsWith("/api/auth/register")
+      ? `${ip}::auth-sensitive`
+      : pathname.startsWith("/api/admin")
+      ? `${ip}::admin`
+      : `${ip}::auth`;
+
+    const record = ipRequestCounts.get(bucketKey);
     if (!record || now > record.resetTime) {
-      ipRequestCounts.set(ip, { count: 1, resetTime: now + windowMs });
+      ipRequestCounts.set(bucketKey, { count: 1, resetTime: now + windowMs });
     } else {
       record.count += 1;
       if (record.count > maxRequests) {

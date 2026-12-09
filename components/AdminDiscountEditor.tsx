@@ -14,23 +14,33 @@ export default function AdminDiscountEditor() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/admin/discount", { cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/admin/outfits", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ outfits: [] })),
-    ])
-      .then(([discData, outData]) => {
+    async function loadData() {
+      try {
+        const [discRes, outRes] = await Promise.all([
+          fetch("/api/admin/discount", { cache: "no-store", credentials: "include" }),
+          fetch("/api/admin/outfits", { cache: "no-store", credentials: "include" }),
+        ]);
+
+        const discData = await discRes.json().catch(() => ({}));
         if (discData) {
           setActive(Boolean(discData.active));
           setName(discData.name || "");
           setPercent(discData.percent ? String(discData.percent) : "");
           setTargetProductIds(Array.isArray(discData.targetProductIds) ? discData.targetProductIds : []);
         }
-        if (Array.isArray(outData?.outfits)) {
-          setProducts(outData.outfits.map((o: any) => ({ id: o.id, title: o.title })));
+
+        if (outRes.ok) {
+          const outData = await outRes.json().catch(() => ({}));
+          const list: any[] = Array.isArray(outData?.outfits) ? outData.outfits : [];
+          setProducts(list.map((o: any) => ({ id: o.id, title: o.title })));
         }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      } catch {
+        // abaikan error jaringan
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
   }, []);
 
   const toggleProduct = (id: string) => {

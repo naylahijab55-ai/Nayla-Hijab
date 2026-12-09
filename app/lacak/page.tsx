@@ -80,6 +80,12 @@ export default function LacakLokasiPage() {
   const [messageNotice, setMessageNotice] = useState<string | null>(null);
   const [notesInput, setNotesInput] = useState("");
   const watchIdRef = useRef<number | null>(null);
+  const notesInitialized = useRef(false);
+  const [gpsPermissionModal, setGpsPermissionModal] = useState(false);
+  const [notesSaved, setNotesSaved] = useState(false);
+  const [notesEditing, setNotesEditing] = useState(false);
+  const [courierAddressLabel, setCourierAddressLabel] = useState<string>("");
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
 
   // State daftar pembeli (admin only)
   const [buyers, setBuyers] = useState<BuyerProfile[]>([]);
@@ -156,8 +162,9 @@ export default function LacakLokasiPage() {
         } else {
           hasShownArrivedPopup.current = false;
         }
-        if (!notesInput && json.data.notes) {
+        if (!notesInitialized.current && json.data.notes) {
           setNotesInput(json.data.notes);
+          notesInitialized.current = true;
         }
       }
     } catch (err) {
@@ -165,7 +172,7 @@ export default function LacakLokasiPage() {
     } finally {
       setLoading(false);
     }
-  }, [notesInput]);
+  }, []);
 
   useEffect(() => {
     fetchCourier();
@@ -212,7 +219,36 @@ export default function LacakLokasiPage() {
     };
   }, [isAdmin, courierData?.destinationAddress, userAddress, homeLatInput, homeLngInput]);
 
-  // User: Cari alamat rumah via OpenStreetMap Nominatim (tampilkan daftar pilihan)
+  // Reverse geocode posisi kurir saat ini → nama jalan/wilayah
+  useEffect(() => {
+    if (!courierData?.lat || !courierData?.lng) {
+      setCourierAddressLabel("");
+      return;
+    }
+    let cancelled = false;
+    const reverseGeocode = async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${courierData.lat}&lon=${courierData.lng}&zoom=16&addressdetails=1`
+        );
+        const data = await res.json();
+        if (!cancelled && data?.display_name) {
+          // Ambil bagian ringkas: nama jalan + kelurahan + kota
+          const a = data.address || {};
+          const parts = [
+            a.road || a.pedestrian || a.path,
+            a.suburb || a.village || a.town || a.neighbourhood,
+            a.city || a.regency || a.county,
+          ].filter(Boolean);
+          setCourierAddressLabel(parts.length > 0 ? parts.join(", ") : data.display_name.split(",").slice(0, 3).join(","));
+        }
+      } catch {
+        // abaikan error reverse geocode
+      }
+    };
+    reverseGeocode();
+    return () => { cancelled = true; };
+  }, [courierData?.lat, courierData?.lng]);
   const handleSearchHomeAddress = async () => {
     const q = homeSearchQuery.trim();
     if (!q) return;
@@ -339,16 +375,42 @@ export default function LacakLokasiPage() {
 
   // 4. Admin: Mulai bagikan GPS live (WatchPosition)
   const startLiveTracking = () => {
-    if (!navigator.geolocation) {
-      alert("Browser tidak mendukung geolokasi GPS.");
+    setMessageNotice(null); // clear pesan error lama
+    setGpsPermissionModal(true);
+    document.body.style.overflow = "hidden";
+  };
+
+  const confirmStartTracking = async () => {
+    setGpsPermissionModal(false);
+    document.body.style.overflow = "";
+
+    // 1. Cek HTTPS — geolocation tidak bekerja di HTTP (kecuali localhost)
+    const isSecure =
+      window.location.protocol === "https:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+
+    if (!isSecure) {
+      setWatchActive(false);
+      setMessageNotice(
+        "GPS memerlukan koneksi HTTPS. Gunakan nayla-hijab.vercel.app atau aktifkan SSL di lokal."
+      );
       return;
     }
 
+    // 2. Cek ketersediaan API
+    if (!navigator.geolocation) {
+      setMessageNotice("Browser ini tidak mendukung GPS. Gunakan Chrome/Safari versi terbaru.");
+      return;
+    }
+
+    // 3. Langsung minta GPS — biarkan browser yang tampilkan popup izin
+    // (Tidak pakai permissions.query karena hasilnya tidak reliable setelah user ubah izin)
     setUpdatingGps(true);
     setWatchActive(true);
-    setMessageNotice("Pelacakan GPS aktif. Lokasi Anda kini disiarkan ke pembeli.");
+    setMessageNotice("Meminta izin GPS… Ketuk 'Izinkan' pada popup browser jika muncul.");
 
-    // Pertahankan destinationAddress yang sudah ada (dari data pesanan pembeli)
+    // 4. Kirim status mulai antar ke API (tanpa koordinat dulu)
     pushLocationToApi({
       isDelivering: true,
       notes: notesInput || "Sedang dalam perjalanan mengantar pesanan",
@@ -357,6 +419,13 @@ export default function LacakLokasiPage() {
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         const { latitude: lat, longitude: lng, accuracy, speed } = pos.coords;
+        setGpsAccuracy(accuracy);
+        setUpdatingGps(false);
+        setMessageNotice(
+          accuracy <= 50
+            ? `✅ GPS aktif — akurasi ±${Math.round(accuracy)}m. Lokasi disiarkan ke pembeli.`
+            : `📶 GPS aktif — akurasi ±${Math.round(accuracy)}m (Wi-Fi/jaringan, bukan GPS hardware).`
+        );
         pushLocationToApi({
           lat,
           lng,
@@ -365,13 +434,29 @@ export default function LacakLokasiPage() {
           isDelivering: true,
           notes: notesInput,
         });
-        setUpdatingGps(false);
       },
-      (err) => {
-        console.error("GPS error:", err);
+      (err: GeolocationPositionError) => {
+        const messages: Record<number, string> = {
+          1: "Izin lokasi diblokir. Ketuk ikon 🔒 di address bar → Lokasi → Izinkan, lalu coba lagi.",
+          2: "Sinyal GPS tidak tersedia. Pindah ke luar ruangan atau aktifkan GPS di pengaturan HP.",
+          3: "GPS timeout. Pastikan GPS aktif dan sinyal cukup, lalu coba lagi.",
+        };
+        const msg = messages[err.code] ?? `GPS error (kode ${err.code}): ${err.message}`;
+        console.warn("GPS watchPosition error:", err.code, err.message);
         setUpdatingGps(false);
+        setWatchActive(false);
+        setGpsAccuracy(null);
+        setMessageNotice(msg);
+
+        if (watchIdRef.current !== null) {
+          navigator.geolocation.clearWatch(watchIdRef.current);
+          watchIdRef.current = null;
+        }
+
+        // Reset isDelivering karena GPS gagal
+        pushLocationToApi({ isDelivering: false, lat: null, lng: null });
       },
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
 
     watchIdRef.current = id;
@@ -385,10 +470,23 @@ export default function LacakLokasiPage() {
     }
     setWatchActive(false);
     setMessageNotice("Pengantaran selesai / dihentikan.");
+    // Reset koordinat ke null agar marker kurir tidak tampil lagi di peta
     pushLocationToApi({
       isDelivering: false,
+      lat: null,
+      lng: null,
+      accuracy: null,
+      speed: null,
       notes: "Pengantaran selesai / kurir telah sampai",
     });
+  };
+
+  // Admin: Simpan catatan dengan feedback visual
+  const handleSaveNotes = async () => {
+    await pushLocationToApi({ notes: notesInput });
+    setNotesEditing(false);
+    setNotesSaved(true);
+    setTimeout(() => setNotesSaved(false), 2500);
   };
 
   // Jika belum login, tampilkan layar suruh login / register terlebih dahulu
@@ -536,14 +634,27 @@ export default function LacakLokasiPage() {
         </div>
 
         {(isAdmin ? courierData?.destinationAddress : true) && (
-          <div className="mt-4 pt-3 border-t border-border/50 text-xs text-foreground/80 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary shrink-0" />
-            <span>
-              <strong>Tujuan Pengantaran:</strong>{" "}
-              {isAdmin
-                ? courierData?.destinationAddress
-                : userAddress || "Alamat belum diisi (lengkapi di Pengaturan Akun)"}
-            </span>
+          <div className="mt-4 pt-3 border-t border-border/50 text-xs text-foreground/80 flex flex-col gap-1.5">
+            {/* Posisi kurir saat ini — hanya tampil untuk admin saat GPS aktif */}
+            {isAdmin && courierData?.lat && courierData?.lng && (
+              <div className="flex items-start gap-2">
+                <Bike className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Posisi Kurir Sekarang:</strong>{" "}
+                  {courierAddressLabel || `${Number(courierData.lat).toFixed(5)}, ${Number(courierData.lng).toFixed(5)}`}
+                </span>
+              </div>
+            )}
+            {/* Tujuan pengantaran */}
+            <div className="flex items-start gap-2">
+              <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+              <span>
+                <strong>Tujuan Pengantaran:</strong>{" "}
+                {isAdmin
+                  ? courierData?.destinationAddress || "Belum dipilih"
+                  : userAddress || "Alamat belum diisi (lengkapi di Pengaturan Akun)"}
+              </span>
+            </div>
           </div>
         )}
       </div>
@@ -747,10 +858,23 @@ export default function LacakLokasiPage() {
               <span>Panel Kontrol Kurir (Admin)</span>
             </div>
             {watchActive && (
-              <span className="flex items-center gap-1.5 text-xs font-bold text-green-600 bg-green-100 px-2.5 py-1 rounded-full border border-green-200">
-                <span className="h-2 w-2 rounded-full bg-green-500 animate-ping" />
-                Live GPS Menyala
-              </span>
+              <div className="flex flex-col items-end gap-1">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-green-600 bg-green-100 px-2.5 py-1 rounded-full border border-green-200">
+                  <span className="h-2 w-2 rounded-full bg-green-500 animate-ping" />
+                  Live GPS Menyala
+                </span>
+                {gpsAccuracy !== null && (
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                    gpsAccuracy <= 20
+                      ? "bg-green-50 text-green-700 border-green-200"
+                      : gpsAccuracy <= 100
+                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                      : "bg-red-50 text-red-600 border-red-200"
+                  }`}>
+                    {gpsAccuracy <= 20 ? "🎯" : gpsAccuracy <= 100 ? "📶" : "⚠️"} Akurasi: ±{Math.round(gpsAccuracy)}m
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
@@ -796,16 +920,61 @@ export default function LacakLokasiPage() {
 
           {/* Hanya Catatan Pengantaran yang bisa diisi admin */}
           <div>
-            <label className="text-[11px] font-bold text-foreground/70 block mb-1">
-              Catatan Pengantaran:
-            </label>
-            <input
-              type="text"
-              value={notesInput}
-              onChange={(e) => setNotesInput(e.target.value)}
-              placeholder="mis. Sedang melewati lampu merah alun-alun"
-              className="w-full border border-border rounded-xl px-3 py-2 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-            />
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-bold text-foreground/70">
+                Catatan Pengantaran:
+              </label>
+              {!notesEditing && (
+                <button
+                  type="button"
+                  onClick={() => setNotesEditing(true)}
+                  className="text-[11px] font-black text-primary hover:underline flex items-center gap-1"
+                >
+                  ✏️ Ubah
+                </button>
+              )}
+            </div>
+
+            {notesEditing ? (
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={notesInput}
+                  onChange={(e) => setNotesInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSaveNotes()}
+                  placeholder="mis. Sedang melewati lampu merah alun-alun"
+                  autoFocus
+                  className="w-full border-2 border-primary rounded-xl px-3 py-2 text-xs font-medium bg-white focus:outline-none"
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSaveNotes}
+                    className="flex-1 py-2 bg-primary text-white rounded-xl text-xs font-black hover:bg-primary/90 transition-all"
+                  >
+                    ✓ Simpan Catatan
+                  </button>
+                  <button
+                    onClick={() => setNotesEditing(false)}
+                    className="px-4 py-2 border border-border bg-white text-foreground/60 rounded-xl text-xs font-bold hover:bg-muted/40 transition-all"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => setNotesEditing(true)}
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-xs font-medium bg-white text-foreground cursor-text hover:border-primary/50 transition-colors min-h-[36px]"
+              >
+                {notesInput || <span className="text-foreground/40 italic">Ketuk untuk mengisi catatan pengantaran…</span>}
+              </div>
+            )}
+
+            {notesSaved && (
+              <p className="text-xs font-black text-green-600 flex items-center gap-1 mt-1">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Catatan berhasil disimpan!
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-3 pt-1">
@@ -826,21 +995,36 @@ export default function LacakLokasiPage() {
                 <span>Selesaikan / Hentikan Pengantaran</span>
               </button>
             )}
-
-            <button
-              onClick={() =>
-                pushLocationToApi({ notes: notesInput })
-              }
-              className="px-4 py-3 border border-border bg-white text-foreground rounded-2xl text-xs font-black hover:bg-secondary transition-all"
-            >
-              Simpan Catatan
-            </button>
           </div>
 
           {messageNotice && (
-            <p className="text-xs font-bold text-primary flex items-center gap-1.5 pt-1">
-              <CheckCircle2 className="h-4 w-4" /> {messageNotice}
+            <p className={`text-xs font-bold flex items-start gap-1.5 pt-1 leading-relaxed ${
+              messageNotice.startsWith("✅") ? "text-green-600" :
+              messageNotice.startsWith("📶") ? "text-amber-600" :
+              messageNotice.includes("diblokir") || messageNotice.includes("ditolak") || messageNotice.includes("Error") || messageNotice.includes("error")
+                ? "text-red-600" : "text-primary"
+            }`}>
+              {!messageNotice.startsWith("✅") && !messageNotice.startsWith("📶") && (
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+              )}
+              {messageNotice}
             </p>
+          )}
+
+          {/* Reset posisi kurir — hapus koordinat lama dari DB */}
+          {!watchActive && courierData?.lat && (
+            <button
+              type="button"
+              onClick={() => {
+                pushLocationToApi({ lat: null, lng: null, accuracy: null, speed: null, isDelivering: false });
+                setMessageNotice("Posisi kurir direset. Marker kurir dihapus dari peta.");
+                setCourierAddressLabel("");
+                setGpsAccuracy(null);
+              }}
+              className="text-[11px] font-bold text-red-500 hover:underline flex items-center gap-1 pt-1"
+            >
+              🗑️ Reset posisi kurir di peta
+            </button>
           )}
         </div>
       )}
@@ -871,20 +1055,20 @@ export default function LacakLokasiPage() {
               destAddress={isAdmin ? courierData?.destinationAddress : userAddress}
             />
 
-            {/* Info koordinat */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl border border-border bg-white/90 text-xs">
-              <div className="text-foreground/70">
-                Koordinat:{" "}
-                <strong className="text-foreground">
-                  {Number(courierData!.lat).toFixed(6)},{" "}
-                  {Number(courierData!.lng).toFixed(6)}
+            {/* Info posisi kurir */}
+            <div className="flex items-center justify-between p-3.5 rounded-2xl border border-border bg-white/90 text-xs gap-3">
+              <div className="text-foreground/70 min-w-0">
+                <span className="text-foreground/50">📍 Posisi kurir: </span>
+                <strong className="text-foreground break-words">
+                  {courierAddressLabel ||
+                    `${Number(courierData!.lat).toFixed(5)}, ${Number(courierData!.lng).toFixed(5)}`}
                 </strong>
               </div>
               <a
                 href={`https://www.openstreetmap.org/?mlat=${courierData!.lat}&mlon=${courierData!.lng}&zoom=16`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary font-black hover:underline flex items-center gap-1"
+                className="text-primary font-black hover:underline flex items-center gap-1 shrink-0"
               >
                 <Share2 className="h-3.5 w-3.5" /> Buka OpenStreetMap
               </a>
@@ -901,6 +1085,76 @@ export default function LacakLokasiPage() {
           </div>
         )}
       </div>
+
+      {/* Modal Pop-up Izin GPS sebelum Mulai Antar */}
+      {gpsPermissionModal && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-5"
+          style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setGpsPermissionModal(false);
+              document.body.style.overflow = "";
+            }
+          }}
+        >
+          <div
+            className="relative w-full max-w-[340px] rounded-[2rem] bg-white border-2 border-border shadow-[0_24px_64px_rgba(0,0,0,0.25)] animate-in zoom-in-95 fade-in duration-200 overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+          >
+            {/* Gradient header strip */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-primary to-amber-300" />
+
+            <div className="p-6 space-y-5 text-center">
+              {/* Icon */}
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50 shadow-sm">
+                <MapPin className="h-8 w-8 text-amber-500" />
+              </div>
+
+              {/* Text */}
+              <div className="space-y-2">
+                <h3 className="text-lg font-black font-nunito tracking-tight text-foreground">
+                  Izinkan Akses Lokasi?
+                </h3>
+                <p className="text-xs font-semibold text-foreground/60 leading-relaxed">
+                  Nayla Hijab membutuhkan akses GPS Anda untuk membagikan posisi kurir secara live kepada pembeli selama pengantaran berlangsung.
+                </p>
+              </div>
+
+              {/* Info pills */}
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-left space-y-1.5">
+                {[
+                  "📍 Lokasi hanya aktif saat pengantaran berlangsung",
+                  "🔒 Data tidak disimpan setelah pengantaran selesai",
+                  "👁️ Hanya posisi pada peta yang ditampilkan ke pembeli",
+                ].map((line) => (
+                  <p key={line} className="text-[11px] font-bold text-amber-800">{line}</p>
+                ))}
+              </div>
+
+              {/* Buttons */}
+              <div className="flex flex-col gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={confirmStartTracking}
+                  className="w-full py-3.5 rounded-2xl text-sm font-black bg-[#25D366] text-white hover:bg-[#1db954] active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2"
+                >
+                  <Bike className="h-4 w-4" />
+                  Izinkan &amp; Mulai Antar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setGpsPermissionModal(false); document.body.style.overflow = ""; }}
+                  className="w-full py-3 rounded-2xl text-xs font-black text-foreground/60 border border-border hover:bg-muted/40 active:scale-95 transition-all"
+                >
+                  Batalkan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Pop-up Kurir Sudah Sampai Tujuan */}
       {arrivedPopupOpen && (
