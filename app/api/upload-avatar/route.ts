@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-export const runtime = "nodejs";
-
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -22,7 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const buffer = new Uint8Array(bytes);
 
     const ext = file.name.split(".").pop() || "jpg";
     const filename = `avatar-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
@@ -67,16 +65,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Fallback: simpan ke /public/uploads lokal
-    const { writeFile, mkdir } = await import("fs/promises");
-    const path = await import("path");
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-    const filepath = path.join(uploadDir, filename);
-    await writeFile(filepath, buffer);
-    const publicUrl = `/uploads/${filename}`;
-
-    return NextResponse.json({ success: true, url: publicUrl, source: "local" });
+    // Fallback: simpan ke /public/uploads lokal tidak tersedia di Workers runtime.
+    return NextResponse.json({ error: "Gagal mengunggah gambar: Supabase Storage tidak tersedia." }, { status: 500 });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json({ error: "Gagal menyimpan file" }, { status: 500 });

@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-export const runtime = "nodejs";
-
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -23,7 +21,7 @@ export async function POST(request: NextRequest) {
     }
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const buffer = new Uint8Array(bytes);
 
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const cleanExt = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext) ? ext : "jpg";
@@ -68,27 +66,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 2. Fallback: Simpan ke folder lokal /public/uploads
-    try {
-      const { writeFile, mkdir } = await import("fs/promises");
-      const path = await import("path");
-      const uploadDir = path.join(process.cwd(), "public", "uploads");
-      await mkdir(uploadDir, { recursive: true });
-      const filepath = path.join(uploadDir, filename);
-      await writeFile(filepath, buffer);
-      const publicUrl = `/uploads/${filename}`;
-
-      return NextResponse.json({
-        success: true,
-        url: publicUrl,
-        source: "local",
-      });
-    } catch (fsErr) {
-      console.warn("Local storage fallback failed:", fsErr);
-    }
-
-    // 3. Fallback darurat: Data URL Base64 jika storage lokal/cloud tidak dapat diakses
-    const base64 = buffer.toString("base64");
+    // Fallback darurat: Data URL Base64 jika Supabase Storage tidak tersedia.
+    const base64 = btoa(String.fromCharCode(...buffer));
     const mime = file.type || `image/${cleanExt}`;
     const dataUrl = `data:${mime};base64,${base64}`;
 

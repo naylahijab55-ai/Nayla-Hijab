@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { generateNaylaEmailHtml, NAYLA_LOGO_PATH } from "@/lib/emailTemplate";
 
@@ -12,8 +11,6 @@ import { generateNaylaEmailHtml, NAYLA_LOGO_PATH } from "@/lib/emailTemplate";
  * instance berbeda, jadi Map in-memory akan selalu kosong saat verifikasi OTP.
  * Yang disimpan hanyalah hash SHA-256, bukan kode aslinya.
  */
-export const runtime = "nodejs";
-
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
@@ -47,24 +44,28 @@ function jsonError(message: string, status: number) {
 }
 
 function generateOtp(): string {
-  let otp = "";
-  while (otp.length < OTP_LENGTH) {
-    otp += String(randomInt(0, 10)).padStart(1, "0");
-  }
-  return otp;
+  const array = new Uint8Array(OTP_LENGTH);
+  globalThis.crypto.getRandomValues(array);
+  return Array.from(array, (b) => String(b % 10)).join('');
 }
 
-function hashOtp(email: string, otp: string): string {
-  return createHash("sha256").update(`${email}|${otp}`).digest("hex");
+async function hashOtp(email: string, otp: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(`${email}|${otp}`);
+  const hashBuffer = await globalThis.crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 function safeEqualHex(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
-  try {
-    return timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
-  } catch {
-    return false;
+  // Constant-time comparison via XOR over char codes.
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
+  return diff === 0;
 }
 
 interface StoredOtp {
@@ -171,7 +172,7 @@ export async function POST(req: NextRequest) {
 
     const otp = generateOtp();
     const payload: StoredOtp & { code_hash: string; expires_at: number; attempts: number } = {
-      code_hash: hashOtp(cleanEmail, otp),
+      code_hash: await hashOtp(cleanEmail, otp),
       expires_at: Date.now() + OTP_TTL_MS,
       attempts: 0,
     };
@@ -290,7 +291,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    if (!safeEqualHex(stored.code_hash, hashOtp(cleanEmail, cleanOtp))) {
+    if (!safeEqualHex(stored.code_hash, await hashOtp(cleanEmail, cleanOtp))) {
       const nextAttempts = attempts + 1;
       await admin.auth.admin
         .updateUserById(user.id, {

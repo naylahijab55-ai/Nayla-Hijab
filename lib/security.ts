@@ -3,17 +3,22 @@
  * Security utilities untuk input validation & sanitization
  */
 
-import DOMPurify from 'isomorphic-dompurify';
+// Edge/Workers-compatible sanitization — no DOM or JSDOM required.
+
+// Tags that are safe to keep in rich-text fields.
+const SAFE_TAGS = ['b', 'i', 'em', 'strong', 'p', 'br'];
+const SAFE_TAG_PATTERN = new RegExp(
+  `<(?!\/?(${SAFE_TAGS.join('|')})(?:\\s[^>]*)?>)[^>]+>`,
+  'gi'
+);
 
 /**
- * Sanitize HTML input untuk mencegah XSS
+ * Sanitize HTML input untuk mencegah XSS.
+ * Keeps a small allow-list of safe tags; strips everything else.
  */
 export function sanitizeHtml(dirty: string): string {
   if (!dirty || typeof dirty !== 'string') return '';
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br'],
-    ALLOWED_ATTR: ['href', 'target', 'rel'],
-  });
+  return dirty.replace(SAFE_TAG_PATTERN, '').trim();
 }
 
 /**
@@ -21,7 +26,7 @@ export function sanitizeHtml(dirty: string): string {
  */
 export function sanitizeText(input: string): string {
   if (!input || typeof input !== 'string') return '';
-  return DOMPurify.sanitize(input, { ALLOWED_TAGS: [] });
+  return input.replace(/<[^>]*>/g, '').trim();
 }
 
 /**
@@ -65,13 +70,8 @@ export function generateSecureToken(length: number = 32): string {
   let token = '';
   const array = new Uint8Array(length);
   
-  if (typeof window !== 'undefined' && window.crypto) {
-    window.crypto.getRandomValues(array);
-  } else {
-    // Server-side fallback
-    const crypto = require('crypto');
-    crypto.randomFillSync(array);
-  }
+  // globalThis.crypto is available in both browsers and Edge/Workers runtimes.
+  globalThis.crypto.getRandomValues(array);
   
   for (let i = 0; i < length; i++) {
     token += chars[array[i] % chars.length];

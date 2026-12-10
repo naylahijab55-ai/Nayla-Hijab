@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
 
-export const runtime = "nodejs";
-
 function adminOnly() {
   return NextResponse.json(
     { success: false, message: "Akses ditolak. Khusus admin." },

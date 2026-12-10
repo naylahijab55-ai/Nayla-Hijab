@@ -1,28 +1,5 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
-
-export const runtime = "nodejs";
-const LOCAL_DISCOUNT_FILE = path.join(process.cwd(), "public", "discount.json");
-
-function getStoredDiscount(): DiscountConfig | null {
-  try {
-    if (fs.existsSync(LOCAL_DISCOUNT_FILE)) {
-      const content = fs.readFileSync(LOCAL_DISCOUNT_FILE, "utf-8");
-      return JSON.parse(content) as DiscountConfig;
-    }
-  } catch {}
-  return null;
-}
-
-function saveStoredDiscount(payload: DiscountConfig) {
-  try {
-    const dir = path.dirname(LOCAL_DISCOUNT_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(LOCAL_DISCOUNT_FILE, JSON.stringify(payload), "utf-8");
-  } catch {}
-}
 
 export interface DiscountConfig {
   active: boolean;
@@ -65,19 +42,6 @@ export async function GET() {
     // fallback default
   }
 
-  const local = getStoredDiscount();
-  if (local) {
-    return NextResponse.json(
-      {
-        active: Boolean(local.active),
-        name: typeof local.name === "string" ? local.name : "",
-        percent: typeof local.percent === "number" ? local.percent : 0,
-        targetProductIds: Array.isArray(local.targetProductIds) ? local.targetProductIds : [],
-      },
-      { headers: { "Cache-Control": "no-store" } }
-    );
-  }
-
   return NextResponse.json(DEFAULT_DISCOUNT, {
     headers: { "Cache-Control": "no-store" },
   });
@@ -109,7 +73,6 @@ export async function POST(req: Request) {
     }
 
     const payload: DiscountConfig = { active, name, percent, targetProductIds };
-    saveStoredDiscount(payload);
 
     const db = getServiceClient();
     if (db) {

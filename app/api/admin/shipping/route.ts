@@ -1,45 +1,13 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
 
-export const runtime = "nodejs";
 const MIN_SHIPPING_FEE = 10000;
-const DATA_FILE = path.join(process.cwd(), ".open-next", "shipping.json");
-const LOCAL_DATA_FILE = path.join(process.cwd(), "public", "shipping.json");
-
-function getStoredFee(): number {
-  try {
-    if (fs.existsSync(LOCAL_DATA_FILE)) {
-      const content = fs.readFileSync(LOCAL_DATA_FILE, "utf-8");
-      const parsed = JSON.parse(content);
-      if (parsed?.shippingFee && parsed.shippingFee >= MIN_SHIPPING_FEE) {
-        return parsed.shippingFee;
-      }
-    }
-  } catch (e) {
-    // ignore file read error
-  }
-  return MIN_SHIPPING_FEE;
-}
-
-function saveStoredFee(fee: number) {
-  try {
-    const data = JSON.stringify({ shippingFee: fee, updated_at: new Date().toISOString() });
-    const dir = path.dirname(LOCAL_DATA_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(LOCAL_DATA_FILE, data, "utf-8");
-  } catch (e) {
-    // ignore file write error
-  }
-}
 
 export async function GET() {
   try {
-    // 1. Coba baca dari file persistent lokal
-    let fee = getStoredFee();
+    let fee = MIN_SHIPPING_FEE;
 
-    // 2. Coba baca dari Supabase site_settings jika ada tabelnya
+    // Baca dari Supabase site_settings jika ada tabelnya
     try {
       const supabase = getServiceClient();
       if (supabase) {
@@ -96,10 +64,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Simpan ke file lokal permanen
-    saveStoredFee(fee);
-
-    // 2. Simpan juga ke Supabase site_settings jika tersedia
+    // Simpan ke Supabase site_settings
     try {
       const supabase = getServiceClient();
       if (supabase) {
