@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
 import { sanitizeText, sanitizeHtml, containsSqlInjection, containsXss, isSafeRedirectUrl } from "@/lib/security";
 
+export const runtime = "nodejs";
+
 function adminOnly() {
   return NextResponse.json(
     { success: false, message: "Akses ditolak. Hanya admin yang berhak melakukan operasi ini." },

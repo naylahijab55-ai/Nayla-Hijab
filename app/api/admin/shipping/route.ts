@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
 
+export const runtime = "nodejs";
 const MIN_SHIPPING_FEE = 10000;
 const DATA_FILE = path.join(process.cwd(), ".open-next", "shipping.json");
 const LOCAL_DATA_FILE = path.join(process.cwd(), "public", "shipping.json");

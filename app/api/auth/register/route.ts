@@ -9,6 +9,8 @@ import {
   isSafeRedirectUrl,
 } from "@/lib/security";
 
+export const runtime = "nodejs";
+
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -84,7 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const decoded = Buffer.from(captchaToken, "base64").toString("utf-8");
+      const decoded = atob(captchaToken);
       const [expectedAnswer, timestampStr] = decoded.split(":");
       const timestamp = parseInt(timestampStr, 10);
 

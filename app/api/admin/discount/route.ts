@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { getAdminContext, getServiceClient } from "@/lib/adminServer";
 
+export const runtime = "nodejs";
 const LOCAL_DISCOUNT_FILE = path.join(process.cwd(), "public", "discount.json");
 
 function getStoredDiscount(): DiscountConfig | null {
