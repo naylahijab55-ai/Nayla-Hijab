@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import "leaflet/dist/leaflet.css";
 
 interface LeafletMapProps {
   lat: number;
@@ -232,18 +233,10 @@ export default function LeafletMap({
   }, [lat, lng, destLat, destLng, destAddress]);
 
   return (
-    <>
-      {/* Leaflet CSS — load sekali */}
-      <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        crossOrigin=""
-      />
-      <div
-        ref={containerRef}
-        className={`w-full rounded-3xl overflow-hidden border-2 border-border shadow-cartoon ${className}`}
-        style={{ height: "360px", minHeight: "280px" }}
-      />
-    </>
+    <div
+      ref={containerRef}
+      className={`w-full rounded-3xl overflow-hidden border-2 border-border shadow-cartoon ${className}`}
+      style={{ height: "360px", minHeight: "280px" }}
+    />
   );
 }

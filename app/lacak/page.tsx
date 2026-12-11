@@ -48,6 +48,10 @@ interface CourierData {
   accuracy?: number | null;
   speed?: number | null;
   lastUpdated: string;
+  buyerName?: string;
+  buyerPhone?: string;
+  orderNumber?: string;
+  orderItems?: string[];
 }
 
 interface BuyerProfile {
@@ -353,7 +357,13 @@ export default function LacakLokasiPage() {
       .filter(Boolean)
       .join(" — ");
 
-    await pushLocationToApi({ destinationAddress: dest });
+    await pushLocationToApi({
+      destinationAddress: dest,
+      buyerName: buyer.full_name || buyer.username,
+      buyerPhone: buyer.phone || "",
+      orderNumber: "",
+      orderItems: [],
+    });
   };
 
   // 3. Admin: Kirim pembaruan lokasi ke API
@@ -372,6 +382,22 @@ export default function LacakLokasiPage() {
       console.error("Gagal update lokasi kurir:", err);
     }
   };
+
+  // Bersihkan detail tujuan lama saat halaman pertama dibuka (kecuali sedang mengantar)
+  const staleDestCleared = useRef(false);
+  useEffect(() => {
+    if (!isAdmin || !courierData || staleDestCleared.current) return;
+    staleDestCleared.current = true;
+    if (!courierData.isDelivering && courierData.destinationAddress) {
+      pushLocationToApi({
+        destinationAddress: "",
+        buyerName: "",
+        buyerPhone: "",
+        orderNumber: "",
+        orderItems: [],
+      });
+    }
+  }, [isAdmin, courierData, pushLocationToApi]);
 
   // 4. Admin: Mulai bagikan GPS live (WatchPosition)
   const startLiveTracking = () => {
@@ -882,39 +908,26 @@ export default function LacakLokasiPage() {
             Aktifkan tombol di bawah ini saat Anda mulai berangkat mengantarkan paket. Pembeli akan melihat pergerakan Anda secara live di peta.
           </p>
 
-          {/* Alamat tujuan — diisi otomatis dari pesan WA pembeli */}
-          {courierData?.destinationAddress ? (
+          {/* Alamat tujuan — hanya terisi setelah pembeli dipilih */}
+          {selectedBuyer ? (
             <div className="rounded-2xl bg-white border border-primary/20 px-4 py-3 space-y-2">
               <p className="text-[11px] font-black text-primary uppercase tracking-wider">
                 📍 Detail Tujuan Pengiriman
               </p>
-              {(courierData as any).buyerName && (
-                <p className="text-xs font-black text-foreground">
-                  👤 Pembeli: {(courierData as any).buyerName}
-                  {(courierData as any).orderNumber ? ` (#${(courierData as any).orderNumber})` : ""}
-                  {(courierData as any).buyerPhone ? ` • WA: ${(courierData as any).buyerPhone}` : ""}
-                </p>
-              )}
-              {Array.isArray((courierData as any).orderItems) && (courierData as any).orderItems.length > 0 && (
-                <div className="text-xs font-bold text-foreground/80 space-y-0.5">
-                  <p className="text-[11px] font-black text-foreground/60">🛍️ Barang yang Dibeli:</p>
-                  <ul className="list-disc list-inside pl-1 space-y-0.5">
-                    {(courierData as any).orderItems.map((item: string, idx: number) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <p className="text-xs font-black text-foreground">
+                👤 Pembeli: {selectedBuyer.full_name || selectedBuyer.username}
+                {selectedBuyer.phone ? ` • WA: ${selectedBuyer.phone}` : ""}
+              </p>
               <p className="text-xs font-bold text-foreground leading-relaxed">
-                🏠 Alamat: {courierData.destinationAddress}
+                🏠 Alamat: {selectedBuyer.address}
               </p>
               <p className="text-[10px] text-foreground/40 font-medium">
-                Diisi otomatis dari data pesanan pembeli yang di-approve
+                Tujuan dipilih dari daftar pembeli
               </p>
             </div>
           ) : (
             <div className="rounded-2xl bg-white/60 border border-dashed border-primary/20 px-4 py-3 text-xs text-foreground/50 font-medium">
-              Alamat tujuan akan muncul otomatis saat pembeli mengirim pesanan.
+              Belum ada tujuan. Klik <strong>Pilih</strong> di panel pembeli untuk menetapkan tujuan pengiriman.
             </div>
           )}
 
