@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { Heart, ShoppingBag, Home, MapPin } from "lucide-react";
 import { getWishlist, WISHLIST_UPDATED_EVENT } from "@/lib/wishlist";
 import { getCartCount, CART_UPDATED_EVENT } from "@/lib/cart";
 import { createClient } from "@/lib/supabase/client";
 import GuestGuardLink from "@/components/GuestGuardLink";
+import { openCartDrawer } from "@/components/holo/CartDrawer";
 
 interface NavbarNavLinksProps {
   isLoggedIn: boolean;
@@ -57,7 +59,15 @@ export default function NavbarNavLinks({ isLoggedIn: initialIsLoggedIn }: Navbar
     };
   }, []);
 
-  const links = [
+  const links: {
+    href: string;
+    label: string;
+    icon: ComponentType<{ className?: string }>;
+    isActive: boolean;
+    badge?: string | number | null;
+    requiresAuth: boolean;
+    opensDrawer?: boolean;
+  }[] = [
     {
       href: "/",
       label: "Beranda",
@@ -79,6 +89,7 @@ export default function NavbarNavLinks({ isLoggedIn: initialIsLoggedIn }: Navbar
       isActive: pathname === "/cart",
       badge: cartCount > 0 ? (cartCount > 99 ? "99+" : cartCount) : null,
       requiresAuth: true,
+      opensDrawer: true,
     },
     {
       href: "/wishlist",
@@ -97,8 +108,8 @@ export default function NavbarNavLinks({ isLoggedIn: initialIsLoggedIn }: Navbar
         const active = item.isActive;
         const linkClasses = `relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
           active
-            ? "bg-primary text-white shadow-cartoon-sm scale-105"
-            : "text-foreground/80 hover:text-foreground hover:bg-black/5"
+            ? "text-white shadow-holo-sm scale-105 [background-image:linear-gradient(120deg,#A88CF5,#8EC5FC)] border border-white/40"
+            : "text-foreground/80 hover:text-foreground hover:bg-primary/10"
         }`;
 
         const innerContent = (
@@ -123,6 +134,20 @@ export default function NavbarNavLinks({ isLoggedIn: initialIsLoggedIn }: Navbar
             )}
           </>
         );
+
+        if (item.opensDrawer) {
+          return (
+            <button
+              key={item.href}
+              type="button"
+              onClick={openCartDrawer}
+              aria-label="Buka keranjang"
+              className={linkClasses}
+            >
+              {innerContent}
+            </button>
+          );
+        }
 
         if (item.requiresAuth) {
           return (

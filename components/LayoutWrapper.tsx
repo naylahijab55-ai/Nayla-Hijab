@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Scene3DDecor from "@/components/Scene3DDecor";
+import CartDrawer from "@/components/holo/CartDrawer";
 
 interface LayoutWrapperProps {
   children: React.ReactNode;
@@ -16,11 +17,13 @@ export default function LayoutWrapper({
 }: LayoutWrapperProps) {
   const pathname = usePathname();
   
-  // Sembunyikan Navbar dan Footer di halaman auth dan admin agar lebih professional dan fokus
+  // Sembunyikan Navbar dan Footer di halaman auth, admin, dan dashboard
+  // agar lebih professional dan fokus (masing-masing punya layout sendiri).
   const isAuthPage = pathname?.startsWith("/auth");
   const isAdminPage = pathname?.startsWith("/admin");
+  const isDashboardPage = pathname?.startsWith("/dashboard");
 
-  if (isAuthPage || isAdminPage) {
+  if (isAuthPage || isAdminPage || isDashboardPage) {
     return (
       <div className="relative flex-1 flex flex-col w-full depth-root">
         <Scene3DDecor />
@@ -35,6 +38,7 @@ export default function LayoutWrapper({
       {navbar}
       <div className="relative z-[1] flex-1 w-full pb-20 md:pb-0">{children}</div>
       {footer}
+      <CartDrawer />
     </div>
   );
 }

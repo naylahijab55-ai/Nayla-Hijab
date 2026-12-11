@@ -6,7 +6,7 @@ import { isUserAdmin } from "@/lib/admin";
 import Testimonials from "@/components/Testimonials";
 import { Review, REVIEW_COLUMNS } from "@/lib/reviews";
 import { normalizeOutfitItems } from "@/lib/outfitItems";
-import IglooHero from "@/components/IglooHero";
+import HeroHolographic from "@/components/holo/HeroHolographic";
 
 export default async function Home() {
   const cookieStore = await cookies();
@@ -39,8 +39,8 @@ export default async function Home() {
 
   return (
     <main className="container mx-auto max-w-7xl py-2 sm:py-6 px-3 sm:px-6 space-y-8 sm:space-y-12 w-full min-w-0">
-      {/* ====  Hero Section — Igloo Inc. Inspired Dynamic Parallax Hijab Hero ==== */}
-      <IglooHero />
+      {/* ====  Hero Section — Holographic Soft Iridescent Luxury  ==== */}
+      <HeroHolographic />
 
       {/* ====  Outfit Grid Feed with Category Filter  ==== */}
       <div id="koleksi-hijab" className="scroll-mt-24">

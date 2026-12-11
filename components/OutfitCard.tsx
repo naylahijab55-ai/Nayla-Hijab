@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import GuestGuardLink from "@/components/GuestGuardLink";
 import { useRouter } from "next/navigation";
 import { Heart, ShoppingBag } from "lucide-react";
@@ -20,6 +19,63 @@ import {
   removeFromCart,
   CART_UPDATED_EVENT,
 } from "@/lib/cart";
+
+/** Pemetaan nama warna umum → hex untuk swatch bulat di kartu produk */
+const SWATCH_COLORS: Record<string, string> = {
+  hitam: "#1E1B2E",
+  black: "#1E1B2E",
+  putih: "#FFFFFF",
+  white: "#FFFFFF",
+  cream: "#F7F1E3",
+  "broken white": "#F4F2FA",
+  dustypink: "#E3B7C8",
+  "dusty pink": "#E3B7C8",
+  pink: "#FBC2EB",
+  rose: "#FBC2EB",
+  rosegold: "#E8B4B8",
+  "rose gold": "#E8B4B8",
+  lavender: "#E0C3FC",
+  ungu: "#A88CF5",
+  purple: "#A88CF5",
+  lilac: "#D7C7F5",
+  biru: "#8EC5FC",
+  blue: "#8EC5FC",
+  navy: "#2E3A59",
+  mint: "#A6FFCB",
+  hijau: "#A6FFCB",
+  green: "#A6FFCB",
+  sage: "#C6D8C3",
+  khaki: "#C3B091",
+  coklat: "#9C7A5B",
+  cokelat: "#9C7A5B",
+  brown: "#9C7A5B",
+  mocha: "#A98B76",
+  taupe: "#9E8E82",
+  grey: "#B9B7C4",
+  gray: "#B9B7C4",
+  abu: "#B9B7C4",
+  "warm grey": "#B9B7C4",
+  biscuit: "#E4CFB4",
+  nude: "#EBCFC4",
+  peach: "#F7D2B9",
+  maroon: "#7B2D3A",
+  burgundy: "#7B2D3A",
+  olive: "#8A8B5C",
+  mustard: "#E0B54A",
+  gold: "#D9B45B",
+  silver: "#C9C9D4",
+  tosca: "#6FB7A8",
+  dustyblue: "#A8BBD4",
+  "dusty blue": "#A8BBD4",
+  salmon: "#F8B195",
+};
+
+function swatchHex(name: string): string {
+  const key = name.toLowerCase().trim();
+  if (SWATCH_COLORS[key]) return SWATCH_COLORS[key];
+  const hit = Object.keys(SWATCH_COLORS).find((k) => key.includes(k));
+  return hit ? SWATCH_COLORS[hit] : "#D7C7F5";
+}
 
 export interface OutfitItem {
   id: string;
@@ -83,7 +139,7 @@ export default function OutfitCard({ outfit, isLoggedIn: initialIsLoggedIn, onSe
 
     // Cek status auth via supabase client bila prop isLoggedIn tidak dioper
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }: any) => {
+    supabase.auth.getUser().then(({ data }: { data: { user: unknown } }) => {
       const hasUser = !!data?.user;
       const hasAdmin = typeof document !== "undefined" && document.cookie.includes("admin_session=adminootd_authenticated");
       setIsAuth(hasUser || hasAdmin);
@@ -192,11 +248,16 @@ export default function OutfitCard({ outfit, isLoggedIn: initialIsLoggedIn, onSe
     return `Rp ${finalMin.toLocaleString("id-ID")} - ${finalMax.toLocaleString("id-ID")}`;
   })();
 
+  // Kumpulkan variasi warna unik untuk swatch di kartu produk
+  const availableColors = Array.from(
+    new Set((outfit.items || []).flatMap((it) => it.colors || []).filter(Boolean))
+  ).slice(0, 5);
+
   return (
     <div className="outfit-card group relative overflow-hidden cartoon-card bg-white/75 backdrop-blur-xl transition-all duration-300 border-border hover:shadow-cartoon-lg hover:-translate-y-1">
       <div className="relative">
         <GuestGuardLink href={`/outfit/${outfit.id}`} isLoggedIn={isAuth === true} className="block overflow-hidden">
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-primary/5 border-b border-border">
+          <div className="relative aspect-[3/4] w-full overflow-hidden bg-primary/5 border-b border-border">
             <img
               src={outfit.image_url}
               alt={outfit.title}
@@ -296,6 +357,25 @@ export default function OutfitCard({ outfit, isLoggedIn: initialIsLoggedIn, onSe
             <p className="line-clamp-1 sm:line-clamp-2 text-[10px] sm:text-xs font-medium text-foreground/60 leading-tight sm:leading-relaxed">
               {outfit.description}
             </p>
+          )}
+          {availableColors.length > 0 && (
+            <div className="flex items-center gap-1.5 pt-0.5 sm:pt-1">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/40">
+                Warna
+              </span>
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                {availableColors.map((color, idx) => (
+                  <span
+                    key={color}
+                    title={color}
+                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full border border-white/80 shadow-sm transition-transform duration-200 hover:scale-125 ${
+                      idx === 0 ? "ring-2 ring-primary/60 ring-offset-1 ring-offset-white" : ""
+                    }`}
+                    style={{ backgroundColor: swatchHex(color) }}
+                  />
+                ))}
+              </div>
+            </div>
           )}
           {outfit.tags && outfit.tags.length > 0 && (
             <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">

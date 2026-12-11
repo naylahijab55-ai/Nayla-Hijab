@@ -108,7 +108,8 @@ export default function Scene3DDecor() {
         tilt: Math.random() * Math.PI,
         tiltSpeed: Math.random() * 0.03 + 0.015,
         opacity: Math.random() * 0.35 + 0.65,
-        hue: Math.random() * 20 + 35,
+        // Hue pastel holografik: lavender → sky → rose (200–340)
+        hue: Math.random() * 140 + 200,
         type,
       });
     }
@@ -178,14 +179,14 @@ export default function Scene3DDecor() {
 
           if (isMobile) {
             // Warna solid — tidak ada gradient/shadow di mobile
-            ctx.fillStyle = `hsla(${item.hue}, 90%, 55%, ${item.opacity})`;
+            ctx.fillStyle = `hsla(${item.hue}, 82%, 80%, ${item.opacity * 0.9})`;
           } else {
             const grad = ctx.createLinearGradient(0, -item.size, 0, item.size);
-            grad.addColorStop(0, `hsla(${item.hue}, 95%, 65%, ${item.opacity})`);
-            grad.addColorStop(0.4, `hsla(${item.hue - 5}, 90%, 50%, ${item.opacity * 0.85})`);
-            grad.addColorStop(1, `hsla(${item.hue - 15}, 85%, 35%, ${item.opacity * 0.6})`);
+            grad.addColorStop(0, `hsla(${item.hue}, 90%, 90%, ${item.opacity})`);
+            grad.addColorStop(0.4, `hsla(${item.hue - 8}, 88%, 82%, ${item.opacity * 0.85})`);
+            grad.addColorStop(1, `hsla(${item.hue - 18}, 85%, 74%, ${item.opacity * 0.6})`);
             ctx.fillStyle = grad;
-            ctx.shadowColor = "rgba(245, 158, 11, 0.45)";
+            ctx.shadowColor = "rgba(160, 140, 240, 0.45)";
             ctx.shadowBlur = 12;
           }
 
@@ -196,7 +197,7 @@ export default function Scene3DDecor() {
             ctx.beginPath();
             ctx.moveTo(0, -item.size * 0.7);
             ctx.lineTo(0, item.size * 0.8);
-            ctx.strokeStyle = `hsla(${item.hue + 10}, 100%, 80%, ${item.opacity * 0.4})`;
+            ctx.strokeStyle = `hsla(${item.hue + 10}, 100%, 92%, ${item.opacity * 0.4})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -213,10 +214,10 @@ export default function Scene3DDecor() {
           ctx.quadraticCurveTo(0, 0, -s * 1.6 * pulse, 0);
           ctx.quadraticCurveTo(0, 0,  0,               -s * 1.6 * pulse);
 
-          ctx.fillStyle = `rgba(254, 240, 138, ${item.opacity * pulse})`;
+          ctx.fillStyle = `rgba(233, 222, 255, ${item.opacity * pulse})`;
 
           if (!isMobile) {
-            ctx.shadowColor = "rgba(250, 204, 21, 0.9)";
+            ctx.shadowColor = "rgba(180, 160, 250, 0.9)";
             ctx.shadowBlur = 16;
           }
 
@@ -233,14 +234,15 @@ export default function Scene3DDecor() {
           ctx.closePath();
 
           if (isMobile) {
-            ctx.fillStyle = `rgba(245, 158, 11, ${item.opacity * 0.75})`;
+            ctx.fillStyle = `rgba(196, 176, 250, ${item.opacity * 0.7})`;
           } else {
             const crystalGrad = ctx.createLinearGradient(-cs, -cs, cs, cs);
-            crystalGrad.addColorStop(0, `rgba(255, 255, 255, ${item.opacity * 0.9})`);
-            crystalGrad.addColorStop(0.5, `rgba(245, 158, 11, ${item.opacity * 0.8})`);
-            crystalGrad.addColorStop(1, `rgba(217, 119, 6, ${item.opacity * 0.5})`);
+            crystalGrad.addColorStop(0, `rgba(255, 255, 255, ${item.opacity * 0.95})`);
+            crystalGrad.addColorStop(0.4, `rgba(224, 195, 252, ${item.opacity * 0.85})`);
+            crystalGrad.addColorStop(0.7, `rgba(142, 197, 252, ${item.opacity * 0.7})`);
+            crystalGrad.addColorStop(1, `rgba(251, 194, 235, ${item.opacity * 0.55})`);
             ctx.fillStyle = crystalGrad;
-            ctx.shadowColor = "rgba(245, 158, 11, 0.6)";
+            ctx.shadowColor = "rgba(170, 150, 245, 0.6)";
             ctx.shadowBlur = 10;
           }
 
@@ -255,13 +257,13 @@ export default function Scene3DDecor() {
             // Lingkaran solid ringan — tidak ada radialGradient
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(245, 158, 11, ${item.opacity * 0.35})`;
+            ctx.fillStyle = `rgba(190, 170, 250, ${item.opacity * 0.32})`;
             ctx.fill();
           } else {
             const orbGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.8);
-            orbGrad.addColorStop(0, `rgba(254, 240, 138, ${item.opacity})`);
-            orbGrad.addColorStop(0.5, `rgba(245, 158, 11, ${item.opacity * 0.6})`);
-            orbGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
+            orbGrad.addColorStop(0, `rgba(226, 210, 255, ${item.opacity})`);
+            orbGrad.addColorStop(0.5, `rgba(142, 197, 252, ${item.opacity * 0.55})`);
+            orbGrad.addColorStop(1, "rgba(170, 150, 245, 0)");
 
             ctx.beginPath();
             ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);

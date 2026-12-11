@@ -28,54 +28,65 @@ div[class*="netlify-drawer"],
 
 @layer base {
   :root {
-    /* Palet Estetika Nayla Hijab — Luxury Black & Royal Gold / Champagne */
-    --background: 40 20% 98%; /* #FAF9F6 Soft Warm Pearl Silk */
-    --foreground: 0 0% 10%; /* #1A1A1A Deep Luxury Obsidian */
+    /* ══════════════════════════════════════════════════════════
+       NAYLA HIJAB — Holographic UI (Soft Iridescent Luxury)
+       Pearl White Glass + Pastel Iridescent Silk Reflections
+       ══════════════════════════════════════════════════════════ */
+    --background: 240 45% 99%; /* #FAFAFD Off-White bersih */
+    --foreground: 250 26% 14%; /* #1E1B2E Deep Midnight Plum */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 250 26% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
-    --primary: 43 92% 52%; /* #F5B814 Radiant Gold dari Logo Nayla Hijab */
-    --primary-foreground: 0 0% 5%;
-    --secondary: 42 40% 94%; /* #F7F3E9 Lembut Champagne Silk */
-    --secondary-foreground: 43 90% 32%;
-    --muted: 40 15% 94%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 43 90% 46%; /* #E5A80A Darker Gold Metallic */
-    --accent-foreground: 0 0% 100%;
+    --popover-foreground: 250 26% 14%;
+    --primary: 255 85% 71%; /* Iridescent Violet — CTA & aksen utama */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 255 45% 96.5%; /* #F4F2FA Soft Lavender Tint */
+    --secondary-foreground: 256 42% 42%;
+    --muted: 250 32% 96%;
+    --muted-foreground: 251 12% 46%; /* #6B6682 Teks sekunder */
+    --accent: 268 80% 93%; /* Soft Lavender Hologram */
+    --accent-foreground: 258 55% 42%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 43 30% 88%; /* #EFE8D8 Subtle Gold-touched Border */
-    --input: 43 30% 88%;
-    --ring: 43 92% 52%;
-    --chart-1: 43 92% 52%;
-    --chart-2: 38 80% 45%;
-    --chart-3: 45 95% 62%;
-    --chart-4: 0 0% 15%;
-    --chart-5: 40 30% 75%;
+    --border: 255 34% 91%;
+    --input: 255 34% 91%;
+    --ring: 255 85% 71%;
+
+    /* Holographic gradient stops (dipakai di utility) */
+    --holo-lavender: 267 92% 88%; /* #E0C3FC */
+    --holo-sky: 210 92% 77%; /* #8EC5FC */
+    --holo-rose: 326 88% 87%; /* #FBC2EB */
+    --holo-mint: 152 100% 83%; /* #A6FFCB */
+
+    --chart-1: 258 85% 71%;
+    --chart-2: 210 92% 74%;
+    --chart-3: 326 85% 82%;
+    --chart-4: 152 70% 72%;
+    --chart-5: 250 26% 34%;
     --radius: 1.5rem;
   }
+
   .dark {
-    /* Mode Gelap Luxury — True Obsidian & Gleaming Gold (Sesuai Logo Nayla Hijab) */
-    --background: 0 0% 5%; /* #0D0D0D Obsidian Void */
-    --foreground: 43 50% 95%; /* #FAF6ED Pearl Light */
-    --card: 0 0% 9%; /* #171717 */
-    --card-foreground: 43 50% 95%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 43 50% 95%;
-    --primary: 43 92% 52%; /* #F5B814 Gold */
-    --primary-foreground: 0 0% 5%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 43 90% 75%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 65%;
-    --accent: 43 90% 46%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62% 30%;
+    /* Mode gelap — Deep Plum Obsidian dengan kilau holografik */
+    --background: 252 28% 8%; /* #131120 */
+    --foreground: 250 40% 96%;
+    --card: 252 24% 12%;
+    --card-foreground: 250 40% 96%;
+    --popover: 252 24% 12%;
+    --popover-foreground: 250 40% 96%;
+    --primary: 255 85% 74%;
+    --primary-foreground: 252 28% 8%;
+    --secondary: 252 22% 17%;
+    --secondary-foreground: 255 60% 85%;
+    --muted: 252 20% 18%;
+    --muted-foreground: 250 16% 70%;
+    --accent: 262 40% 24%;
+    --accent-foreground: 268 80% 90%;
+    --destructive: 0 62% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 43 30% 20%;
-    --input: 43 30% 20%;
-    --ring: 43 92% 52%;
+    --border: 255 22% 24%;
+    --input: 255 22% 24%;
+    --ring: 255 85% 74%;
   }
 }
 
@@ -84,31 +95,48 @@ div[class*="netlify-drawer"],
     font-family: var(--font-nunito), "Nunito", sans-serif;
   }
 
+  .font-display {
+    font-family: var(--font-display), "Playfair Display", Georgia, serif;
+  }
+
   /* Ruang 3D — konteks perspektif untuk kartu & hero */
   .depth-root {
     perspective: 1400px;
     transform-style: preserve-3d;
   }
 
-  /* Kartu 3D: luxury glass + gold rim + lift saat hover */
+  /* ════════════════════════════════════════════════════
+     GLASS SURFACE — frosted pearl white glassmorphism
+     ════════════════════════════════════════════════════ */
+  .holo-glass {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 10px 30px -12px rgba(150, 130, 235, 0.22),
+      0 24px 60px -30px rgba(120, 100, 180, 0.18);
+  }
+
+  /* Kartu holografik utama — pengganti .cartoon-card */
   .cartoon-card {
     position: relative;
     isolation: isolate;
     transform-style: preserve-3d;
     background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.75) 48%,
-      rgba(247, 243, 233, 0.65) 100%
+      150deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.62) 55%,
+      rgba(244, 242, 250, 0.6) 100%
     );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(245, 184, 20, 0.25);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.95) inset,
-      0 -1px 0 rgba(245, 184, 20, 0.12) inset,
-      0 10px 24px -8px rgba(245, 184, 20, 0.18),
-      0 22px 44px -18px rgba(0, 0, 0, 0.08);
+      0 10px 28px -12px rgba(150, 130, 235, 0.24),
+      0 26px 56px -28px rgba(120, 100, 180, 0.18);
     border-radius: 2rem;
     transition:
       transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -117,30 +145,71 @@ div[class*="netlify-drawer"],
       background 0.35s ease;
   }
 
+  /* Iridescent stroke tipis yang menyala saat hover */
+  .cartoon-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      130deg,
+      rgba(224, 195, 252, 0.75),
+      rgba(142, 197, 252, 0.55),
+      rgba(251, 194, 235, 0.7),
+      rgba(166, 255, 203, 0.5),
+      rgba(224, 195, 252, 0.75)
+    );
+    background-size: 300% 300%;
+    animation: holo-rotate 8s linear infinite;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
   .cartoon-card:hover {
     transform: translateY(-6px) scale(1.01);
     background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(255, 255, 255, 0.88) 50%,
-      rgba(247, 243, 233, 0.82) 100%
+      150deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0.78) 55%,
+      rgba(246, 243, 252, 0.8) 100%
     );
-    border-color: rgba(245, 184, 20, 0.5);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 1) inset,
-      0 18px 36px -12px rgba(245, 184, 20, 0.28),
-      0 36px 72px -24px rgba(0, 0, 0, 0.12);
+      0 20px 40px -14px rgba(150, 130, 235, 0.32),
+      0 40px 80px -32px rgba(120, 100, 180, 0.24);
   }
 
-  /* Tombol 3D — gold touch */
+  .cartoon-card:hover::before {
+    opacity: 1;
+  }
+
+  /* ════════════════════════════════════════════════════
+     HOLOGRAPHIC BUTTON — glossy iridescent + shimmer
+     ════════════════════════════════════════════════════ */
   .cartoon-btn {
     position: relative;
+    overflow: hidden;
     transform-style: preserve-3d;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background-image: linear-gradient(
+      110deg,
+      #b79cf7 0%,
+      #a88cf5 28%,
+      #9bb6f7 58%,
+      #c9a6ef 100%
+    );
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.5) inset,
-      0 4px 0 rgba(184, 128, 2, 0.85),
-      0 12px 24px -6px rgba(245, 184, 20, 0.4);
+      0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 -2px 6px rgba(120, 90, 200, 0.25) inset,
+      0 8px 24px rgba(180, 150, 255, 0.25);
     border-radius: 9999px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -154,34 +223,29 @@ div[class*="netlify-drawer"],
   .cartoon-btn:hover {
     transform: translateY(-2px) scale(1.03);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.6) inset,
-      0 6px 0 rgba(184, 128, 2, 0.85),
-      0 16px 32px -8px rgba(245, 184, 20, 0.5);
-    filter: brightness(1.05);
-  }
+      0 1px 0 rgba(255, 255, 255, 0.75) inset,
+      0 12px 32px rgba(180, 150, 255, 0.42);
     filter: saturate(1.08) brightness(1.04);
   }
 
   .cartoon-btn:active {
-    transform: translateY(4px) translateZ(0) scale(0.99);
+    transform: translateY(1px) translateZ(0) scale(0.99);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.3) inset,
-      0 2px 0 rgba(255, 31, 143, 0.4),
-      0 6px 14px -6px rgba(255, 79, 168, 0.45);
+      0 1px 0 rgba(255, 255, 255, 0.4) inset,
+      0 4px 14px rgba(180, 150, 255, 0.35);
   }
 
   .cartoon-btn:disabled {
     box-shadow: none;
-    filter: none;
+    filter: grayscale(0.3) opacity(0.7);
     transform: none;
   }
 
-  /* Panel navbar / header — lipatan 3D tipis */
+  /* Panel navbar / header — lipatan tipis holografik */
   .panel-3d {
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.75) inset,
-      0 4px 0 rgba(255, 214, 230, 0.85),
-      0 12px 28px -10px rgba(255, 79, 168, 0.18);
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 6px 24px -12px rgba(150, 130, 235, 0.28);
   }
 
   /* Ikon logo — kubus mini */
@@ -189,34 +253,30 @@ div[class*="netlify-drawer"],
     transform-style: preserve-3d;
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.9) inset,
-      0 4px 0 rgba(255, 214, 230, 0.9),
-      0 8px 16px -6px rgba(255, 79, 168, 0.2);
+      0 6px 18px -8px rgba(150, 130, 235, 0.35);
   }
 
   /* Judul hero — depth typographic */
   .text-3d-pop {
     text-shadow:
       0 1px 0 rgba(255, 255, 255, 0.95),
-      0 2px 0 rgba(255, 143, 200, 0.55),
-      0 4px 0 rgba(255, 79, 168, 0.25),
-      0 8px 16px rgba(255, 79, 168, 0.22),
-      0 16px 32px rgba(50, 26, 40, 0.12);
+      0 6px 22px rgba(150, 130, 235, 0.28),
+      0 16px 32px rgba(30, 27, 46, 0.1);
   }
 
   .hero-3d {
     transform-style: preserve-3d;
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.8) inset,
-      0 16px 40px -16px rgba(255, 79, 168, 0.25),
-      0 32px 64px -28px rgba(0, 204, 255, 0.12);
+      0 1px 0 rgba(255, 255, 255, 0.85) inset,
+      0 18px 44px -18px rgba(150, 130, 235, 0.28),
+      0 36px 72px -32px rgba(142, 197, 252, 0.2);
   }
 
   /* Input & pill — sedikit raised */
   .input-3d {
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.85) inset,
-      0 3px 0 rgba(255, 214, 230, 0.75),
-      0 6px 14px -8px rgba(255, 79, 168, 0.15);
+      0 6px 16px -10px rgba(150, 130, 235, 0.22);
     transition: box-shadow 0.25s ease, transform 0.25s ease;
   }
 
@@ -224,16 +284,14 @@ div[class*="netlify-drawer"],
     transform: translateY(-1px);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.9) inset,
-      0 4px 0 rgba(255, 214, 230, 0.8),
-      0 0 0 3px rgba(255, 79, 168, 0.12),
-      0 10px 24px -10px rgba(255, 79, 168, 0.22);
+      0 0 0 3px rgba(150, 130, 235, 0.18),
+      0 10px 26px -12px rgba(150, 130, 235, 0.3);
   }
 
   .pill-3d {
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.75) inset,
-      0 2px 0 rgba(255, 214, 230, 0.85),
-      0 5px 12px -6px rgba(255, 79, 168, 0.12);
+      0 4px 12px -8px rgba(150, 130, 235, 0.22);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -243,9 +301,8 @@ div[class*="netlify-drawer"],
 
   .pill-3d-active {
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.35) inset,
-      0 3px 0 rgba(255, 31, 143, 0.42),
-      0 8px 18px -6px rgba(255, 79, 168, 0.35);
+      0 1px 0 rgba(255, 255, 255, 0.5) inset,
+      0 6px 18px -8px rgba(150, 130, 235, 0.4);
   }
 
   .section-padding {
@@ -358,62 +415,70 @@ div[class*="netlify-drawer"],
     background: linear-gradient(
       105deg,
       transparent 35%,
-      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 255, 255, 0.65) 50%,
       transparent 65%
     );
     background-size: 200% 100%;
-    animation: shimmer-slide 2.2s ease-in-out infinite;
+    animation: shimmer-slide 2.6s ease-in-out infinite;
     pointer-events: none;
     border-radius: inherit;
   }
 
   /* ════════════════════════════════════════════════════
-     GRADIENT TEXT — Luxury Gold & Champagne Silk
+     GRADIENT TEXT — Iridescent holographic
      ════════════════════════════════════════════════════ */
   .gradient-text {
-    background: linear-gradient(135deg, #D49807 0%, #F5B814 50%, #B88002 100%);
+    background: linear-gradient(
+      120deg,
+      #8b7cf6 0%,
+      #6ea8f0 35%,
+      #d78ee0 70%,
+      #8b7cf6 100%
+    );
+    background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    animation: holo-text-pan 6s ease-in-out infinite;
   }
 
   .gradient-text-warm {
-    background: linear-gradient(135deg, #F5B814 0%, #D49807 50%, #1A1A1A 100%);
+    background: linear-gradient(120deg, #d78ee0 0%, #8b7cf6 50%, #6ea8f0 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   /* ════════════════════════════════════════════════════
-     GLOW EFFECTS — Gold Silk & Obsidian
+     GLOW EFFECTS — Soft iridescent halos
      ════════════════════════════════════════════════════ */
   .glow-primary {
-    box-shadow: 0 4px 24px rgba(245, 184, 20, 0.35);
+    box-shadow: 0 6px 28px rgba(150, 130, 235, 0.32);
   }
 
   .glow-accent {
-    box-shadow: 0 4px 20px rgba(212, 152, 7, 0.25);
+    box-shadow: 0 6px 24px rgba(142, 197, 252, 0.3);
   }
 
   .text-glow {
-    text-shadow: 0 2px 14px rgba(245, 184, 20, 0.35);
+    text-shadow: 0 2px 16px rgba(150, 130, 235, 0.4);
   }
 
   /* ════════════════════════════════════════════════════
-     FLOATING BADGE — for hero decorative labels
+     FLOATING BADGE — hero decorative glass labels
      ════════════════════════════════════════════════════ */
   .badge-float {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     box-shadow:
-      0 4px 16px rgba(255, 79, 168, 0.18),
-      0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      0 6px 20px rgba(150, 130, 235, 0.2),
+      0 1px 0 rgba(255, 255, 255, 0.95) inset;
   }
 
   /* ════════════════════════════════════════════════════
-     ANIMATED BORDER GRADIENT
+     ANIMATED IRIDESCENT BORDER
      ════════════════════════════════════════════════════ */
   .border-gradient {
     position: relative;
@@ -425,9 +490,43 @@ div[class*="netlify-drawer"],
     inset: 0;
     border-radius: inherit;
     padding: 1.5px;
-    background: linear-gradient(135deg, #E84A78, #F4A261, #E84A78);
-    background-size: 200% 200%;
-    animation: gradient-border-move 3s ease-in-out infinite;
+    background: linear-gradient(
+      130deg,
+      #e0c3fc,
+      #8ec5fc,
+      #fbc2eb,
+      #a6ffcb,
+      #e0c3fc
+    );
+    background-size: 300% 300%;
+    animation: holo-rotate 7s linear infinite;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Border holografik statis (tanpa animasi) */
+  .holo-border {
+    position: relative;
+  }
+
+  .holo-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      130deg,
+      rgba(224, 195, 252, 0.9),
+      rgba(142, 197, 252, 0.7),
+      rgba(251, 194, 235, 0.85),
+      rgba(166, 255, 203, 0.6),
+      rgba(224, 195, 252, 0.9)
+    );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
@@ -437,13 +536,60 @@ div[class*="netlify-drawer"],
   }
 
   /* ════════════════════════════════════════════════════
-     HERO BACKGROUND MESH — Warm Soft Boutique Atmosphere
+     HOLOGRAPHIC FOIL CARD — member card, reflective
+     ════════════════════════════════════════════════════ */
+  .foil-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background:
+      linear-gradient(
+        130deg,
+        rgba(255, 255, 255, 0.9) 0%,
+        rgba(224, 195, 252, 0.55) 22%,
+        rgba(142, 197, 252, 0.45) 46%,
+        rgba(251, 194, 235, 0.5) 70%,
+        rgba(166, 255, 203, 0.42) 100%
+      );
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 18px 44px -18px rgba(150, 130, 235, 0.32);
+  }
+
+  /* Kilau foil yang bergerak mengikuti kursor (set via CSS vars) */
+  .foil-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      480px circle at var(--foil-x, 50%) var(--foil-y, 50%),
+      rgba(255, 255, 255, 0.65),
+      rgba(255, 255, 255, 0.1) 40%,
+      transparent 62%
+    );
+    mix-blend-mode: soft-light;
+    transition: opacity 0.3s ease;
+  }
+
+  /* ════════════════════════════════════════════════════
+     HOLOGRAPHIC MESH BACKGROUND
      ════════════════════════════════════════════════════ */
   .hero-mesh {
     background:
-      radial-gradient(at 20% 15%, rgba(232, 74, 120, 0.08) 0px, transparent 50%),
-      radial-gradient(at 80% 10%, rgba(244, 162, 97, 0.06) 0px, transparent 45%),
-      radial-gradient(at 50% 80%, rgba(200, 125, 184, 0.06) 0px, transparent 50%);
+      radial-gradient(at 18% 12%, rgba(224, 195, 252, 0.32) 0px, transparent 52%),
+      radial-gradient(at 82% 8%, rgba(142, 197, 252, 0.26) 0px, transparent 48%),
+      radial-gradient(at 50% 88%, rgba(251, 194, 235, 0.24) 0px, transparent 52%),
+      radial-gradient(at 88% 70%, rgba(166, 255, 203, 0.18) 0px, transparent 48%);
+  }
+
+  .holo-mesh {
+    background:
+      radial-gradient(at 10% 10%, rgba(224, 195, 252, 0.22) 0px, transparent 50%),
+      radial-gradient(at 90% 20%, rgba(142, 197, 252, 0.18) 0px, transparent 50%),
+      radial-gradient(at 30% 90%, rgba(251, 194, 235, 0.18) 0px, transparent 50%);
   }
 
   /* ════════════════════════════════════════════════════
@@ -458,11 +604,11 @@ div[class*="netlify-drawer"],
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 800;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(12px);
     border: 1px solid hsl(var(--border));
     color: hsl(var(--foreground));
-    box-shadow: 0 2px 6px rgba(255, 79, 168, 0.08);
+    box-shadow: 0 2px 8px rgba(150, 130, 235, 0.1);
     transition: all 0.2s ease;
     white-space: nowrap;
     text-decoration: none;
@@ -471,14 +617,25 @@ div[class*="netlify-drawer"],
   .admin-nav-link:hover {
     background: hsl(var(--secondary));
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(255, 79, 168, 0.15);
+    box-shadow: 0 4px 14px rgba(150, 130, 235, 0.18);
   }
 
   .admin-nav-link.active {
-    background: hsl(var(--primary));
+    background: linear-gradient(120deg, #a88cf5, #9bb6f7);
     color: white;
     border-color: transparent;
-    box-shadow: 0 4px 14px rgba(255, 79, 168, 0.38);
+    box-shadow: 0 4px 18px rgba(150, 130, 235, 0.42);
+  }
+
+  /* Soft holographic pill highlight untuk menu aktif sidebar */
+  .holo-pill-active {
+    background: linear-gradient(
+      120deg,
+      rgba(224, 195, 252, 0.85),
+      rgba(142, 197, 252, 0.7)
+    );
+    box-shadow: 0 6px 18px -6px rgba(150, 130, 235, 0.45);
+    color: hsl(258 55% 34%);
   }
 
   /* ════════════════════════════════════════════════════
@@ -492,8 +649,26 @@ div[class*="netlify-drawer"],
     animation: counter-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
+  /* Top hairline holografik untuk KPI card */
+  .holo-topline {
+    position: relative;
+  }
+
+  .holo-topline::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #e0c3fc, #8ec5fc, #fbc2eb, #a6ffcb);
+    background-size: 300% 100%;
+    animation: holo-rotate 6s linear infinite;
+  }
+
   /* ════════════════════════════════════════════════════
-     OUTFIT CARD — enhanced
+     OUTFIT / PRODUCT CARD — media zoom + overlay
      ════════════════════════════════════════════════════ */
   .outfit-card-img {
     transition: transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -508,8 +683,8 @@ div[class*="netlify-drawer"],
     inset: 0;
     background: linear-gradient(
       to top,
-      rgba(50, 26, 40, 0.45) 0%,
-      rgba(50, 26, 40, 0.1) 40%,
+      rgba(30, 27, 46, 0.4) 0%,
+      rgba(30, 27, 46, 0.08) 40%,
       transparent 70%
     );
     opacity: 0;
@@ -551,6 +726,7 @@ div[class*="netlify-drawer"],
       transform: none !important;
     }
   }
+}
 
 /* ══════════════════════════════════════════════════════════
    HOVER — disable on touch devices
@@ -634,9 +810,31 @@ div[class*="netlify-drawer"],
   100% { background-position: -200% center; }
 }
 
-@keyframes gradient-border-move {
-  0%, 100% { background-position: 0% 50%; }
+/* Rotasi gradasi holografik untuk border/aura */
+@keyframes holo-rotate {
+  0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes holo-text-pan {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+@keyframes holo-aura-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 0.6;
+  }
+  33% {
+    transform: translate3d(28px, -24px, 0) scale(1.1) rotate(8deg);
+    opacity: 0.85;
+  }
+  66% {
+    transform: translate3d(-24px, 20px, 0) scale(1.05) rotate(-6deg);
+    opacity: 0.7;
+  }
 }
 
 @keyframes counter-pop {
@@ -678,9 +876,9 @@ div[class*="netlify-drawer"],
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(255, 79, 168, 0.4); }
-  70% { box-shadow: 0 0 0 12px rgba(255, 79, 168, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 79, 168, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(150, 130, 235, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(150, 130, 235, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(150, 130, 235, 0); }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -746,15 +944,15 @@ div[class*="netlify-drawer"],
   animation: pulse-ring 2s ease-out infinite;
 }
 
-/* —— Dekorasi scene 3D (background) —— */
+/* —— Dekorasi scene holografik (background) —— */
 /* ══════════════════════════════════════════════════════════
-   NAYLA HIJAB LUXURY AMBIENCE — Golden Silk & Soft Shimmers
-   (Menggantikan efek bola balon kartun dengan selendang sutra & kilau emas)
+   NAYLA HIJAB HOLOGRAPHIC AMBIENCE — Iridescent Silk Auras
+   (Pastel lavender / sky / rose / mint yang memantulkan cahaya)
    ══════════════════════════════════════════════════════════ */
 @keyframes float-silk-1 {
   0%, 100% {
     transform: translate3d(0, 0, 20px) rotate(0deg) scale(1);
-    opacity: 0.65;
+    opacity: 0.6;
   }
   50% {
     transform: translate3d(24px, -32px, 50px) rotate(12deg) scale(1.08);
@@ -765,7 +963,7 @@ div[class*="netlify-drawer"],
 @keyframes float-silk-2 {
   0%, 100% {
     transform: translate3d(0, 0, 10px) rotate(0deg) scale(1);
-    opacity: 0.55;
+    opacity: 0.5;
   }
   50% {
     transform: translate3d(-30px, 28px, 40px) rotate(-14deg) scale(1.12);
@@ -791,7 +989,7 @@ div[class*="netlify-drawer"],
   }
   50% {
     transform: scale(1.18);
-    opacity: 0.75;
+    opacity: 0.72;
   }
 }
 
@@ -803,11 +1001,11 @@ div[class*="netlify-drawer"],
   transform-style: preserve-3d;
 }
 
-/* Gelombang Kain Sutra Lembut / Silk Wave */
+/* Gelombang Kain Sutra Holografik / Iridescent Silk Wave */
 .silk-ribbon {
   position: absolute;
   pointer-events: none;
-  filter: blur(45px);
+  filter: blur(48px);
   border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
   mix-blend-mode: multiply;
   transition: all 0.5s ease;
@@ -818,7 +1016,7 @@ div[class*="netlify-drawer"],
   left: -8%;
   width: 520px;
   height: 480px;
-  background: radial-gradient(circle at 40% 40%, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.12) 50%, rgba(254, 243, 199, 0.02) 80%);
+  background: radial-gradient(circle at 40% 40%, rgba(224, 195, 252, 0.4) 0%, rgba(142, 197, 252, 0.22) 50%, rgba(255, 255, 255, 0.02) 80%);
   animation: float-silk-1 14s ease-in-out infinite;
 }
 
@@ -827,7 +1025,7 @@ div[class*="netlify-drawer"],
   right: -10%;
   width: 580px;
   height: 520px;
-  background: radial-gradient(circle at 60% 50%, rgba(251, 191, 36, 0.2) 0%, rgba(180, 83, 9, 0.1) 45%, rgba(254, 243, 199, 0.02) 80%);
+  background: radial-gradient(circle at 60% 50%, rgba(251, 194, 235, 0.36) 0%, rgba(166, 255, 203, 0.2) 45%, rgba(255, 255, 255, 0.02) 80%);
   animation: float-silk-2 16s ease-in-out infinite;
 }
 
@@ -836,11 +1034,11 @@ div[class*="netlify-drawer"],
   left: 20%;
   width: 420px;
   height: 380px;
-  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(253, 230, 138, 0.08) 60%, transparent 80%);
+  background: radial-gradient(circle at 50% 50%, rgba(142, 197, 252, 0.24) 0%, rgba(224, 195, 252, 0.16) 60%, transparent 80%);
   animation: soft-glow-pulse 10s ease-in-out infinite;
 }
 
-/* Elemen Bintang Kilau / Golden Sparkle */
+/* Elemen Bintang Kilau / Iridescent Sparkle */
 .golden-sparkle {
   position: absolute;
   pointer-events: none;
@@ -867,12 +1065,12 @@ div[class*="netlify-drawer"],
   animation: float-sparkle 8s ease-in-out infinite 3s;
 }
 
-/* Ring Emas Halus / Luxury Halo */
+/* Ring Holografik Halus / Iridescent Halo */
 .luxury-halo {
   position: absolute;
   border-radius: 9999px;
-  border: 1px solid rgba(245, 158, 11, 0.28);
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.12), inset 0 0 15px rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(150, 130, 235, 0.3);
+  box-shadow: 0 0 30px rgba(150, 130, 235, 0.14), inset 0 0 18px rgba(142, 197, 252, 0.12);
   pointer-events: none;
   animation: float-silk-1 18s ease-in-out infinite;
 }
@@ -950,6 +1148,13 @@ div[class*="netlify-drawer"],
   .tilt-3d {
     transform: none !important;
   }
+
+  .cartoon-card::before,
+  .border-gradient::before,
+  .holo-topline::after,
+  .gradient-text {
+    animation: none;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -967,30 +1172,30 @@ div[class*="netlify-drawer"],
   }
 
   body {
-    font-family: var(--font-nunito), "Nunito", sans-serif;
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
     @apply bg-background text-foreground;
     overflow-x: hidden;
     padding-left: env(safe-area-inset-left, 0);
     padding-right: env(safe-area-inset-right, 0);
     padding-bottom: env(safe-area-inset-bottom, 0);
-    /* Luxury Obsidian & Radiant Gold Silk Mesh Ambient */
+    /* Pearl White + Pastel Iridescent Mesh Ambient */
     background-color: hsl(var(--background));
     background-image:
-      radial-gradient(at 0% 0%, rgba(245, 184, 20, 0.12) 0px, transparent 55%),
-      radial-gradient(at 100% 0%, rgba(229, 168, 10, 0.09) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, rgba(245, 184, 20, 0.08) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, rgba(0, 0, 0, 0.06) 0px, transparent 50%),
-      radial-gradient(at 50% 50%, rgba(245, 184, 20, 0.03) 0px, transparent 65%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 28%, transparent 72%, rgba(247, 243, 233, 0.4) 100%);
+      radial-gradient(at 0% 0%, rgba(224, 195, 252, 0.26) 0px, transparent 52%),
+      radial-gradient(at 100% 0%, rgba(142, 197, 252, 0.2) 0px, transparent 48%),
+      radial-gradient(at 100% 100%, rgba(251, 194, 235, 0.18) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(166, 255, 203, 0.14) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(224, 195, 252, 0.08) 0px, transparent 65%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 30%, transparent 70%, rgba(244, 242, 250, 0.5) 100%);
     background-attachment: fixed;
   }
 
   ::selection {
-    background-color: #F5B814;
-    color: #000000;
+    background-color: #b79cf7;
+    color: #ffffff;
   }
 
-  /* Scrollbar Luxury: Gold & Obsidian Slim */
+  /* Scrollbar Holografik Slim */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -1001,12 +1206,12 @@ div[class*="netlify-drawer"],
   }
 
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #F5B814, #D99B05);
+    background: linear-gradient(180deg, #b79cf7, #8ec5fc);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #E5A80A;
+    background: #a88cf5;
   }
 
   /* Sembunyikan Netlify Feedback/Developer Drawer agar lebih professional */

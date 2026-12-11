@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
 };
 
-import { Nunito, Plus_Jakarta_Sans } from "next/font/google";
+import { Nunito, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -50,6 +50,15 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+// Serif elegan untuk judul bergaya holographic luxury
+const playfair = Playfair_Display({
+  variable: "--font-display",
+  display: "swap",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
 });
 
 import InstallPwaPrompt from "@/components/InstallPwaPrompt";
@@ -75,7 +84,7 @@ export default async function RootLayout({
 
   return (
     <html lang="id">
-      <body className={`${nunito.variable} ${jakarta.variable} ${jakarta.className} antialiased min-h-screen flex flex-col bg-background text-foreground`}>
+      <body className={`${nunito.variable} ${jakarta.variable} ${playfair.variable} ${jakarta.className} antialiased min-h-screen flex flex-col bg-background text-foreground`}>
         <SplashScreen />
         <LayoutWrapper
           navbar={
