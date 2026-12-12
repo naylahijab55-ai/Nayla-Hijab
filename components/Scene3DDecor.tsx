@@ -23,7 +23,7 @@ interface FloatingItem {
  * Efek Animasi Premium Nayla Hijab — versi adaptif performa.
  *
  * Desktop  : 65 partikel, 60 fps, interaksi mouse, shadow + gradien penuh.
- * Mobile   : 18 partikel, 30 fps, tanpa shadow, tanpa mouse listener,
+ * Mobile   : 12 partikel, 24 fps, tanpa shadow, tanpa mouse listener,
  *            gradien hanya untuk petal (sparkle/crystal/orb pakai warna solid).
  * Reduced-motion : animasi dimatikan sepenuhnya.
  */
@@ -58,11 +58,11 @@ export default function Scene3DDecor() {
     // Hemat lebih lanjut di layar sangat kecil (< 400px)
     const isTinyScreen = width < 400;
 
-    const TARGET_FPS = isMobile ? 30 : 60;
+    const TARGET_FPS = isMobile ? 24 : 60;
     const FRAME_INTERVAL = 1000 / TARGET_FPS;
     let lastFrameTime = 0;
 
-    const ITEM_COUNT = isTinyScreen ? 10 : isMobile ? 18 : 65;
+    const ITEM_COUNT = isTinyScreen ? 6 : isMobile ? 12 : 65;
 
     // ── Resize ────────────────────────────────────────────────────────────
     const handleResize = () => {

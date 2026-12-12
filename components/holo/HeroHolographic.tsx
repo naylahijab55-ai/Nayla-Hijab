@@ -14,6 +14,11 @@ export default function HeroHolographic() {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
+    // Parallax scroll hanya di desktop & tanpa reduced-motion.
+    // Di mobile di-skip agar tidak memicu re-render tiap frame scroll.
+    const mq = window.matchMedia("(min-width: 769px) and (prefers-reduced-motion: no-preference)");
+    if (!mq.matches) return;
+
     let ticking = false;
     const handleScroll = () => {
       if (!ticking) {
@@ -42,7 +47,7 @@ export default function HeroHolographic() {
       {/* ── Animated holo aura di balik konten ── */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-32 -left-24 h-[460px] w-[460px] rounded-full blur-[90px] opacity-70"
+          className="hero-orb absolute -top-32 -left-24 h-[460px] w-[460px] rounded-full blur-[44px] sm:blur-[90px] opacity-70"
           style={{
             background:
               "radial-gradient(circle at 40% 40%, rgba(224,195,252,0.75), rgba(142,197,252,0.35) 55%, transparent 76%)",
@@ -51,7 +56,7 @@ export default function HeroHolographic() {
           }}
         />
         <div
-          className="absolute -bottom-28 -right-20 h-[500px] w-[500px] rounded-full blur-[100px] opacity-60"
+          className="hero-orb absolute -bottom-28 -right-20 h-[500px] w-[500px] rounded-full blur-[50px] sm:blur-[100px] opacity-60"
           style={{
             background:
               "radial-gradient(circle at 60% 50%, rgba(251,194,235,0.7), rgba(166,255,203,0.32) 55%, transparent 78%)",

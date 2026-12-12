@@ -1091,6 +1091,63 @@ div[class*="netlify-drawer"],
 }
 
 /* ══════════════════════════════════════════════════════════
+   MOBILE PERFORMANCE
+   Ringankan efek berat (mesh background fixed, backdrop blur,
+   animasi tak berujung) agar tetap mulus di handphone & tablet.
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* background-attachment: fixed memicu repaint seluruh layar tiap scroll */
+  body {
+    background-attachment: scroll;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(224, 195, 252, 0.22) 0px, transparent 55%),
+      radial-gradient(at 100% 100%, rgba(142, 197, 252, 0.16) 0px, transparent 55%),
+      linear-gradient(180deg, #fafafd 0%, #f4f2fa 100%);
+  }
+
+  /* Turunkan radius backdrop blur — beban GPU terbesar saat scroll */
+  .holo-glass,
+  .cartoon-card,
+  .badge-float,
+  .foil-card,
+  .admin-nav-link,
+  .backdrop-blur,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl {
+    backdrop-filter: blur(7px) !important;
+    -webkit-backdrop-filter: blur(7px) !important;
+  }
+
+  /* Matikan animasi dekoratif yang berjalan terus-menerus */
+  .cartoon-card::before,
+  .border-gradient::before,
+  .holo-topline::after,
+  .gradient-text,
+  .shimmer::after,
+  .hero-orb,
+  .luxury-halo,
+  .orb-3d,
+  .shape-3d-cube,
+  .shape-3d-ring,
+  .animate-holo-rotate,
+  .animate-holo-float,
+  .animate-wiggle,
+  .animate-float,
+  .animate-float-delay,
+  .animate-float-delay-2,
+  .animate-spin-slow,
+  .animate-bounce-x,
+  .animate-hero-badge,
+  .animate-hero-badge-2,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
    PREFERS-REDUCED-MOTION
    ══════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
